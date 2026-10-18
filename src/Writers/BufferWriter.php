@@ -2,73 +2,68 @@
 
 namespace Hobosoft\Logger\Writers;
 
-use Hobosoft\Logger\Contracts\HandlerOptions\FormattableInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\ResettableInterface;
-use Hobosoft\Logger\Contracts\Handlers\WriterInterface;
-use Hobosoft\Logger\Contracts\Traits\CascadeInputTrait;
-use Hobosoft\Logger\Contracts\Traits\CascadeOutputSingleTrait;
-use Hobosoft\Logger\Contracts\Traits\CascadeNameTrait;
-use Hobosoft\Logger\Contracts\Traits\FormattableHandlerTrait;
 use Hobosoft\Logger\LogItem;
 
-class BufferWriter extends AbstractWriter implements WriterInterface, ResettableInterface
+/**
+ * Collects formatted items and passes them on to its output destination as a batch whenever
+ * flushed, or once $maxLines items have been collected.  Without an output destination it keeps
+ * the most recent $maxLines items, which can be read back with getItems().
+ */
+class BufferWriter extends AbstractWriter
 {
-    use FormattableHandlerTrait;
-    use CascadeOutputSingleTrait {
-        CascadeOutputSingleTrait::__construct as __traitConstruct;
-    }
-
+    /** @var array<LogItem> */
     protected array $items = [];
-    protected int $itemCount = 0;
 
     public function __construct(
         string $name,
         protected int $maxLines = 1000,
-    )
-    {
-        $this->__traitConstruct($name);
+    ) {
+        $this->name = $name;
     }
 
     public function handle(LogItem $item): bool
     {
-        $record = $this->formatRecord($item);
-        $this->items[] = $record;
-        $this->itemCount++;
-        if ($this->itemCount >= $this->maxLines) {
+        $this->items[] = $this->formatRecord($item);
+        if (count($this->items) >= $this->maxLines) {
             $this->flush();
+            if (count($this->items) > $this->maxLines) {
+                array_shift($this->items);
+            }
         }
         return true;
     }
 
+    /**
+     * @return array<LogItem>
+     */
+    public function getItems(): array
+    {
+        return $this->items;
+    }
+
     public function flush(): void
     {
-        if($this->items !== []) {
-            if($this->hasOutputDestination()) {
-                $this->getOutputDestination()->handleBatch($this->items);
-                $this->clear();
-            }
+        if ($this->items !== [] && $this->hasOutputDestination()) {
+            $this->getOutputDestination()->handleBatch($this->items);
+            $this->clear();
         }
+        $this->forwardFlush();
     }
 
     public function close(): void
     {
         $this->flush();
-        if($this->hasOutputDestination()) {
-            $this->getOutputDestination()->close();
-        }
+        $this->forwardClose();
+    }
+
+    public function reset(): void
+    {
+        $this->flush();
+        $this->forwardReset();
     }
 
     public function clear(): void
     {
         $this->items = [];
-        $this->itemCount = 0;
-    }
-
-    public function reset(): void
-    {
-        if ($this->hasOutputDestination() && $this->getOutputDestination() instanceof ResettableInterface) {
-            $this->getOutputDestination()->reset();
-        }
-        $this->flush();
     }
 }

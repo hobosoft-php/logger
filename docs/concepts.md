@@ -1,0 +1,171 @@
+# Core concepts
+
+## Log items
+
+Every log call becomes a `Hobosoft\Logger\LogItem`:
+
+```php
+// Simplified outline of the class
+class LogItem implements ArrayAccess
+{
+    public readonly LogLevel $level;   // severity
+    public readonly string $message;   // the message text
+    public array $context = [];        // arbitrary data; processors add to it
+    public ?string $formatted = null;  // set by formatters
+}
+```
+
+`level` and `message` are read-only; `context` and `formatted` can change as the item moves through
+the cascade.
+
+```php
+use Hobosoft\Logger\Contracts\LogLevel;
+use Hobosoft\Logger\LogItem;
+
+$item = LogItem::create(LogLevel::Warning, 'Disk space low', ['free_mb' => 120]);
+
+$item->toArray();
+// ['level' => 300, 'level_name' => 'WARNING', 'message' => 'Disk space low', 'context' => ['free_mb' => 120]]
+
+(string) $item;       // "WARNING:  Disk space low" (or $item->formatted, once a formatter has set it)
+$item['message'];     // ArrayAccess to the properties: "Disk space low"
+```
+
+Writers turn an item into text by casting it to a string. That gives the formatter's output, or the
+`LEVEL:  message` fallback if nothing formatted it.
+
+You can log a `LogItem` directly, which is how channels pass records to their logger:
+
+```php
+$logger->log(LogItem::create(LogLevel::Debug, 'Built by hand'));
+```
+
+The logger always hands a **clone** of the item to the cascade, so your instance is never modified.
+
+## Log levels
+
+`Hobosoft\Logger\Contracts\LogLevel` is an integer-backed enum with the eight PSR-3 / RFC 5424
+severities:
+
+| Case        | Value | PSR-3 name  |
+|-------------|-------|-------------|
+| `Debug`     | 100   | `debug`     |
+| `Info`      | 200   | `info`      |
+| `Notice`    | 250   | `notice`    |
+| `Warning`   | 300   | `warning`   |
+| `Error`     | 400   | `error`     |
+| `Critical`  | 500   | `critical`  |
+| `Alert`     | 550   | `alert`     |
+| `Emergency` | 600   | `emergency` |
+
+Anywhere a level is accepted, you can pass the enum, its integer value, or its PSR-3 name in any
+letter case:
+
+```php
+LogLevel::fromMixed('WARNING');   // LogLevel::Warning
+LogLevel::fromMixed(400);         // LogLevel::Error
+LogLevel::fromMixed(LogLevel::Info);
+
+LogLevel::fromPsr('notice');      // exact PSR-3 name; UnhandledMatchError otherwise
+LogLevel::fromString('Notice');   // case-insensitive
+LogLevel::fromInt(123);           // null for unknown values
+LogLevel::fromMixed(123);         // throws ValueError
+```
+
+Converting and comparing:
+
+```php
+LogLevel::Error->toPsr();                          // "error"
+LogLevel::Error->getName();                        // "ERROR"
+
+LogLevel::Error->isHigherThan(LogLevel::Warning);  // true
+LogLevel::Debug->isLowerThan(LogLevel::Info);      // true
+LogLevel::Warning->includes(LogLevel::Critical);   // true: Critical is at or above Warning
+LogLevel::Warning->includes(LogLevel::Info);       // false
+```
+
+## The cascade
+
+A logger owns one **handler**, the start of a cascade. Each handler does one job and then passes
+the item on to its **output destination**, the next handler:
+
+```text
+Logger ──▶ ProcessorHandler ──▶ FilterHandler ──▶ FormatterHandler ──▶ FileWriter
+           (add timestamp)      (errors only)     (render line)        (write to disk)
+```
+
+You connect handlers with `setOutputDestination()`, which returns the handler you passed in:
+
+```php
+use Hobosoft\Logger\Contracts\LogLevel;
+use Hobosoft\Logger\Filters\LevelFilter;
+use Hobosoft\Logger\Formatters\LineFormatter;
+use Hobosoft\Logger\Handlers\FilterHandler;
+use Hobosoft\Logger\Handlers\ProcessorHandler;
+use Hobosoft\Logger\Logger;
+use Hobosoft\Logger\Processors\HostnameProcessor;
+use Hobosoft\Logger\Writers\PrintWriter;
+
+$start = new ProcessorHandler('enrich', [new HostnameProcessor()]);
+$start
+    ->setOutputDestination(new FilterHandler('errors', new LevelFilter(LogLevel::Error)))
+    ->setOutputDestination((new PrintWriter())->setFormatter(new LineFormatter()));
+
+$logger = new Logger($start);
+```
+
+Two kinds of objects make up a cascade:
+
+- **[Handlers](handlers.md)** transform or gate items and pass them along: `ProcessorHandler`,
+  `FilterHandler`, `FormatterHandler` and `PassthruHandler`.
+- **[Writers](writers.md)** are the end of the line and deliver items somewhere: `FileWriter`,
+  `StdoutWriter`, `BufferWriter` and the rest. Every writer has a formatter.
+
+Handlers delegate to helper objects:
+
+- **[Processors](processors.md)** change an item, usually by adding context.
+- **[Filters](filters.md)** accept or reject an item.
+- **[Formatters](formatters.md)** render an item into its `formatted` string.
+
+A handler with no output destination passes items to a shared `NullWriter`, which discards them.
+
+### Return values
+
+`HandlerInterface::handle()` returns `true` if the item was handled. A `FilterHandler` or
+`FilterWriterWrapper` returns `false` for items it rejects, and an unconnected handler returns
+`false`. `handleBatch(array $items)` handles several items at once; `BufferWriter` uses it to pass
+on its buffer.
+
+## Lifecycle: flush, close and reset
+
+Handlers and writers can hold resources or buffered items, so the cascade supports three lifecycle
+operations. Calling one on the logger passes it down the whole cascade and to every channel:
+
+| Method    | Interface             | Meaning                                                             |
+|-----------|-----------------------|---------------------------------------------------------------------|
+| `flush()` | `FlushableInterface`  | Write out anything buffered (e.g. `BufferWriter`, stream buffers).  |
+| `close()` | `ClosableInterface`   | Flush and release resources (e.g. close files). Safe to call twice. |
+| `reset()` | `ResettableInterface` | Return to a clean state between jobs or requests.                   |
+
+```php
+$logger->flush();   // e.g. after a batch of work
+$logger->reset();   // e.g. between jobs in a long-running worker
+$logger->close();   // e.g. at shutdown
+```
+
+When a `Logger` is destroyed it calls `flush()` and then `close()` itself, so buffered records are
+not lost at the end of a script.
+
+`close()` on the logger also closes every channel; see
+[Logger and channels](logger-and-channels.md#closing-channels).
+
+## Lazy factories
+
+Wherever a processor, filter or formatter is accepted, you can pass a `Closure` that returns one
+instead. The closure is called the first time the object is needed and the result is reused, which
+keeps setup cheap for parts of the cascade that are rarely used:
+
+```php
+$handler = new ProcessorHandler('enrich', fn() => new HostnameProcessor());
+$writer->setFormatter(fn() => new LineFormatter(maxLevelNameLength: 4));
+```

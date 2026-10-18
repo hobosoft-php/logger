@@ -2,34 +2,29 @@
 
 namespace Hobosoft\Logger\Formatters;
 
-use DateTimeImmutable;
-use Hobosoft\Logger\Contracts\Handlers\FormatterInterface;
 use Hobosoft\Logger\LogItem;
 
-class LineFormatter extends AbstractFormatter implements FormatterInterface
+class LineFormatter extends AbstractFormatter
 {
     const string SIMPLE_FORMAT = "[%timestamp%] %level_name%: %channel%: %message% %context%\n";
 
-    protected array $pcreErrors = [
-        0 => 'PREG_NO_ERROR',
-        1 => 'PREG_INTERNAL_ERROR',
-        2 => 'PREG_BACKTRACK_LIMIT_ERROR',
-        3 => 'PREG_RECURSION_LIMIT_ERROR',
-        4 => 'PREG_BAD_UTF8_ERROR',
-        5 => 'PREG_BAD_UTF8_OFFSET_ERROR',
-    ];
+    const DEFAULT_JSON_FLAGS = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR;
+
+    protected string $format;
+    protected string $dateFormat = 'Y-m-d H:i:s.v';
+    private int $maxNormalizeDepth = 5;
+    private int $maxNormalizeItemCount = 50;
 
     public function __construct(
         private int $maxLevelNameLength = 10,
         private bool $allowInlineLineBreaks = true,
-        private bool $ignoreEmptyContextAndExtra = true,
-        private ?string $format = null
-    )
-    {
-        $this->format = ($format === null) ? static::SIMPLE_FORMAT : $format;
+        private bool $ignoreEmptyContext = true,
+        ?string $format = null,
+    ) {
+        $this->format = $format ?? static::SIMPLE_FORMAT;
     }
 
-    public function format(LogItem $item): mixed
+    public function format(LogItem $item): LogItem
     {
         $vars = $this->normalizeRecord($item);
         $vars['channel'] = $vars['channel'] ?? $vars['context']['channel'] ?? 'default';
@@ -37,53 +32,32 @@ class LineFormatter extends AbstractFormatter implements FormatterInterface
         unset($vars['context']['channel']);
         unset($vars['context']['timestamp']);
 
-        if ($this->maxLevelNameLength !== null) {
-            $vars['level_name'] = substr($vars['level_name'], 0, $this->maxLevelNameLength);
-        }
+        $vars['level_name'] = substr($vars['level_name'], 0, $this->maxLevelNameLength);
 
         $output = $this->format;
-        /*foreach ($vars['extra'] as $var => $val) {
-            if (false !== strpos($output, '%extra.'.$var.'%')) {
-                $output = str_replace('%extra.'.$var.'%', $this->stringify($val), $output);
-                unset($vars['extra'][$var]);
-            }
-        }*/
-
         foreach ($vars['context'] as $var => $val) {
-            if (false !== strpos($output, '%context.'.$var.'%')) {
+            if (str_contains($output, '%context.' . $var . '%')) {
                 $output = str_replace('%context.'.$var.'%', $this->stringify($val), $output);
                 unset($vars['context'][$var]);
             }
         }
 
-        if ($this->ignoreEmptyContextAndExtra) {
-            if (\count($vars['context']) === 0) {
-                unset($vars['context']);
-                $output = str_replace('%context%', '', $output);
-            }
-
-            /*if (\count($vars['extra']) === 0) {
-                unset($vars['extra']);
-                $output = str_replace('%extra%', '', $output);
-            }*/
+        if ($this->ignoreEmptyContext && \count($vars['context']) === 0) {
+            unset($vars['context']);
+            $output = str_replace('%context%', '', $output);
         }
 
         foreach ($vars as $var => $val) {
-            if (false !== strpos($output, '%'.$var.'%')) {
+            if (str_contains($output, '%' . $var . '%')) {
                 $output = str_replace('%'.$var.'%', $this->stringify($val), $output);
             }
         }
 
-        // remove leftover %extra.xxx% and %context.xxx% if any
-        if (false !== strpos($output, '%')) {
-            $output = preg_replace('/%(?:extra|context)\..+?%/', '', $output);
-            if (null === $output) {
-                $pcreErrorCode = preg_last_error();
-
-                throw new \RuntimeException('Failed to run preg_replace: ' . $pcreErrorCode . ' / ' . self::$pcreErrors[$pcreErrorCode]);
-            }
+        // remove leftover %context.xxx% placeholders, if any
+        if (str_contains($output, '%')) {
+            $output = preg_replace('/%context\..+?%/', '', $output) ?? throw self::pcreError('preg_replace');
         }
-        $item->formatted = $output; //rtrim($output, "\n") . PHP_EOL;
+        $item->formatted = $output;
         return $item;
     }
 
@@ -108,12 +82,8 @@ class LineFormatter extends AbstractFormatter implements FormatterInterface
     protected function replaceNewlines(string $str): string
     {
         if ($this->allowInlineLineBreaks) {
-            if (0 === strpos($str, '{') || 0 === strpos($str, '[')) {
-                $str = preg_replace('/(?<!\\\\)\\\\[rn]/', "\n", $str);
-                if (null === $str) {
-                    $pcreErrorCode = preg_last_error();
-                    throw new \RuntimeException('Failed to run preg_replace: ' . $pcreErrorCode . ' / ' . self::$pcreErrors[$pcreErrorCode]);
-                }
+            if (str_starts_with($str, '{') || str_starts_with($str, '[')) {
+                $str = preg_replace('/(?<!\\\\)\\\\[rn]/', "\n", $str) ?? throw self::pcreError('preg_replace');
             }
 
             return $str;
@@ -124,15 +94,9 @@ class LineFormatter extends AbstractFormatter implements FormatterInterface
 
     protected function normalizeRecord(LogItem $record): array
     {
-        /** @var array<mixed> $normalized */
-        $normalized = $this->normalize($record->toArray());
-
-        return $normalized;
+        return $this->normalize($record->toArray());
     }
 
-    private int $maxNormalizeDepth = 5;
-    private int $maxNormalizeItemCount = 50;
-    
     protected function normalize(mixed $data, int $depth = 0): mixed
     {
         if ($depth > $this->maxNormalizeDepth) {
@@ -208,7 +172,7 @@ class LineFormatter extends AbstractFormatter implements FormatterInterface
         return '[unknown('.gettype($data).')]';
     }
 
-    protected function normalizeException(\Throwable $e, int $depth = 0)
+    protected function normalizeException(\Throwable $e, int $depth = 0): array
     {
         if ($depth > $this->maxNormalizeDepth) {
             return ['Over ' . $this->maxNormalizeDepth . ' levels deep, aborting normalization'];
@@ -224,24 +188,6 @@ class LineFormatter extends AbstractFormatter implements FormatterInterface
             'code' => (int) $e->getCode(),
             'file' => $e->getFile().':'.$e->getLine(),
         ];
-
-        /*if ($e instanceof \SoapFault) {
-            if (isset($e->faultcode)) {
-                $data['faultcode'] = $e->faultcode;
-            }
-
-            if (isset($e->faultactor)) {
-                $data['faultactor'] = $e->faultactor;
-            }
-
-            if (property_exists($e, 'detail') && $e->detail !== null) {
-                if (is_string($e->detail)) {
-                    $data['detail'] = $e->detail;
-                } elseif (is_object($e->detail) || is_array($e->detail)) {
-                    $data['detail'] = $this->toJson($e->detail, true);
-                }
-            }
-        }*/
 
         $trace = $e->getTrace();
         foreach ($trace as $frame) {
@@ -274,18 +220,12 @@ class LineFormatter extends AbstractFormatter implements FormatterInterface
 
     protected function toJson($data, bool $ignoreErrors = false): string
     {
-        return self::jsonEncode($data, $this->jsonEncodeOptions, $ignoreErrors);
+        return self::jsonEncode($data, self::DEFAULT_JSON_FLAGS, $ignoreErrors);
     }
-
-    const DEFAULT_JSON_FLAGS = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR;
-    private int $jsonEncodeOptions = self::DEFAULT_JSON_FLAGS;
 
     public static function jsonEncode($data, ?int $encodeFlags = null, bool $ignoreErrors = false): string
     {
-        if (null === $encodeFlags) {
-            $encodeFlags = self::DEFAULT_JSON_FLAGS;
-        }
-
+        $encodeFlags ??= self::DEFAULT_JSON_FLAGS;
         if ($ignoreErrors) {
             $json = @json_encode($data, $encodeFlags);
             if (false === $json) {
@@ -312,17 +252,12 @@ class LineFormatter extends AbstractFormatter implements FormatterInterface
         if (is_string($data)) {
             self::detectAndCleanUtf8($data);
         } elseif (is_array($data)) {
-            array_walk_recursive($data, ['Monolog\Utils', 'detectAndCleanUtf8']);
+            array_walk_recursive($data, self::detectAndCleanUtf8(...));
         } else {
             self::throwEncodeError($code, $data);
         }
 
-        if (null === $encodeFlags) {
-            $encodeFlags = self::DEFAULT_JSON_FLAGS;
-        }
-
-        $json = json_encode($data, $encodeFlags);
-
+        $json = json_encode($data, $encodeFlags ?? self::DEFAULT_JSON_FLAGS);
         if ($json === false) {
             self::throwEncodeError(json_last_error(), $data);
         }
@@ -363,16 +298,9 @@ class LineFormatter extends AbstractFormatter implements FormatterInterface
         if (is_string($data) && preg_match('//u', $data) !== 1) {
             $data = preg_replace_callback(
                 '/[\x80-\xFF]+/',
-                function (array $m): string {
-                    return function_exists('mb_convert_encoding') ? mb_convert_encoding($m[0], 'UTF-8', 'ISO-8859-1') : utf8_encode($m[0]);
-                },
+                fn(array $m): string => mb_convert_encoding($m[0], 'UTF-8', 'ISO-8859-1'),
                 $data
-            );
-            if (!is_string($data)) {
-                $pcreErrorCode = preg_last_error();
-
-                throw new \RuntimeException('Failed to preg_replace_callback: ' . $pcreErrorCode . ' / ' . self::pcreLastErrorMessage($pcreErrorCode));
-            }
+            ) ?? throw self::pcreError('preg_replace_callback');
             $data = str_replace(
                 ['¤', '¦', '¨', '´', '¸', '¼', '½', '¾'],
                 ['€', 'Š', 'š', 'Ž', 'ž', 'Œ', 'œ', 'Ÿ'],
@@ -381,23 +309,13 @@ class LineFormatter extends AbstractFormatter implements FormatterInterface
         }
     }
 
-    public static function pcreLastErrorMessage(int $code): string
+    private static function pcreError(string $function): \RuntimeException
     {
-        return preg_last_error_msg();
+        return new \RuntimeException('Failed to run ' . $function . ': ' . preg_last_error() . ' / ' . preg_last_error_msg());
     }
-
-    public const SIMPLE_DATE = "Y-m-d\TH:i:sP";
-
-    protected string $dateFormat = 'Y-m-d H:i:s.v';
 
     private function formatDate(\DateTimeInterface $date): string
     {
-        // in case the date format isn't custom then we defer to the custom DateTimeImmutable
-        // formatting logic, which will pick the right format based on whether useMicroseconds is on
-        if ($this->dateFormat === self::SIMPLE_DATE && $date instanceof DateTimeImmutable) {
-            return (string) $date;
-        }
-
         return $date->format($this->dateFormat);
     }
 }

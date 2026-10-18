@@ -11,12 +11,9 @@ use Hobosoft\Logger\Contracts\Handlers\FormatterInterface;
 interface FormattableInterface
 {
     /**
-     * Sets the formatter.
+     * Sets the formatter, or a Closure factory returning one.
      */
     public function setFormatter(FormatterInterface|Closure $formatter): self;
 
-    /**
-     * Gets the formatter.
-     */
-    public function getFormatter(): FormatterInterface|Closure;
+    public function getFormatter(): FormatterInterface;
 }

@@ -3,7 +3,6 @@
 namespace Hobosoft\Logger\Contracts\Traits;
 
 use Hobosoft\Logger\Contracts\HandlerOptions\ClosableInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\ResettableInterface;
 
 trait CloseAwareTrait
 {

@@ -7,22 +7,22 @@ use Hobosoft\Logger\LogItem;
 
 class ChannelFilter implements FilterInterface
 {
+    /** @var string[] */
+    protected array $channels;
+
+    /**
+     * Items without a channel in their context are treated as being on the 'default' channel.
+     */
     public function __construct(
-        protected string|array $channels = [],
+        string|array $channels = [],
         protected bool $excludeChannelsInArray = false,
-    )
-    {
-        if(is_string($channels)) {
-            $this->channels = [$channels];
-        }
+    ) {
+        $this->channels = (array) $channels;
     }
 
     public function accept(LogItem $item): bool
     {
-        $ch = $item->context['channel'] ?? 'default';
-        if($this->excludeChannelsInArray) {
-            return !in_array($ch, $this->channels);
-        }
-        return in_array($ch, $this->channels);
+        $isListed = in_array($item->context['channel'] ?? 'default', $this->channels, true);
+        return $this->excludeChannelsInArray ? !$isListed : $isListed;
     }
 }

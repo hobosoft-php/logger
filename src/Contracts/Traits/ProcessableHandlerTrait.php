@@ -2,6 +2,7 @@
 
 namespace Hobosoft\Logger\Contracts\Traits;
 
+use Closure;
 use Hobosoft\Logger\Contracts\HandlerOptions\ClosableInterface;
 use Hobosoft\Logger\Contracts\HandlerOptions\FlushableInterface;
 use Hobosoft\Logger\Contracts\HandlerOptions\ResettableInterface;
@@ -11,47 +12,42 @@ use Hobosoft\Logger\LogItem;
 trait ProcessableHandlerTrait
 {
     /**
-     * @var callable[]
-     * @phpstan-var ProcessorInterface
+     * Processors run most-recently-pushed first.
+     *
+     * @var array<ProcessorInterface|Closure> Closures are factories that are resolved on first use.
      */
     protected array $processors = [];
-    
+
     protected function processRecord(LogItem $item): LogItem
     {
-        foreach ($this->processors as $k => $v) {
-            if ($v instanceof \Closure) {
-                $this->processors[$k] = ($v = $v());
-            } elseif (is_array($v)) {
-                print(".");
+        foreach ($this->processors as $k => $processor) {
+            if ($processor instanceof Closure) {
+                $this->processors[$k] = ($processor = $processor());
             }
-            $item = $v->process($item);
+            $item = $processor->process($item);
         }
         return $item;
     }
-    
+
     /**
-     * @inheritDoc
+     * @param ProcessorInterface|Closure|array<ProcessorInterface|Closure> $processor
      */
-    public function pushProcessor(ProcessorInterface|callable|array $callback): self
+    public function pushProcessor(ProcessorInterface|Closure|array $processor): self
     {
-        if (is_array($callback) && count($callback) == 0) {
-            return $this;
+        foreach (is_array($processor) ? $processor : [$processor] as $p) {
+            array_unshift($this->processors, $p);
         }
-        array_unshift($this->processors, $callback);
         return $this;
     }
 
-    /**
-     * @inheritDoc
-     */
-    public function popProcessor(): ProcessorInterface|callable
+    public function popProcessor(): ProcessorInterface|Closure
     {
         if (\count($this->processors) === 0) {
             throw new \LogicException('You tried to pop from an empty processor stack.');
         }
         return array_shift($this->processors);
     }
-    
+
     protected function resetProcessors(): void
     {
         foreach ($this->processors as $processor) {
@@ -60,7 +56,7 @@ trait ProcessableHandlerTrait
             }
         }
     }
-    
+
     protected function flushProcessors(): void
     {
         foreach ($this->processors as $processor) {
@@ -69,7 +65,7 @@ trait ProcessableHandlerTrait
             }
         }
     }
-    
+
     protected function closeProcessors(): void
     {
         foreach ($this->processors as $processor) {

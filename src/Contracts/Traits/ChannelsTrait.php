@@ -8,7 +8,6 @@ use Hobosoft\Logger\Contracts\HandlerOptions\ClosableInterface;
 use Hobosoft\Logger\Contracts\HandlerOptions\FlushableInterface;
 use Hobosoft\Logger\Contracts\HandlerOptions\ResettableInterface;
 use Hobosoft\Logger\Exceptions\ChannelAlreadyCreatedException;
-use Hobosoft\Logger\LogItem;
 
 trait ChannelsTrait
 {

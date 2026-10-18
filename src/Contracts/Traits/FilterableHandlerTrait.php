@@ -2,20 +2,24 @@
 
 namespace Hobosoft\Logger\Contracts\Traits;
 
+use Closure;
 use Hobosoft\Logger\Contracts\Handlers\FilterInterface;
 use Hobosoft\Logger\LogItem;
 
 trait FilterableHandlerTrait
 {
+    /**
+     * @var array<FilterInterface|Closure> Closures are factories that are resolved on first use.
+     */
     protected array $filters = [];
 
-    public function pushFilter(FilterInterface|callable $callback): self
+    public function pushFilter(FilterInterface|Closure $filter): self
     {
-        array_unshift($this->filters, $callback);
+        array_unshift($this->filters, $filter);
         return $this;
     }
 
-    public function popFilter(): callable
+    public function popFilter(): FilterInterface|Closure
     {
         if (\count($this->filters) === 0) {
             throw new \LogicException('You tried to pop from an empty filter stack.');
@@ -25,11 +29,11 @@ trait FilterableHandlerTrait
 
     public function accept(LogItem $item): bool
     {
-        foreach ($this->filters as $k => $v) {
-            if ($v instanceof \Closure) {
-                $this->filters[$k] = ($v = $v());
+        foreach ($this->filters as $k => $filter) {
+            if ($filter instanceof Closure) {
+                $this->filters[$k] = ($filter = $filter());
             }
-            if ($v->accept($item) === false) {
+            if ($filter->accept($item) === false) {
                 return false;
             }
         }

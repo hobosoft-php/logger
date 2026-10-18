@@ -2,12 +2,11 @@
 
 namespace Hobosoft\Logger\Formatters;
 
-use Hobosoft\Logger\Contracts\Handlers\FormatterInterface;
 use Hobosoft\Logger\LogItem;
 
-class PassthruFormatter extends AbstractFormatter implements FormatterInterface
+class PassthruFormatter extends AbstractFormatter
 {
-    public function format(LogItem $item): ?LogItem
+    public function format(LogItem $item): LogItem
     {
         return $item;
     }

@@ -7,12 +7,10 @@ use Hobosoft\Logger\LogItem;
 
 abstract class AbstractProcessor implements ProcessorInterface
 {
-    abstract public function process(LogItem $item): ?LogItem;
+    abstract public function process(LogItem $item): LogItem;
 
     public function processBatch(array $items): array
     {
-        foreach ($items as $k => $v)
-            $items[$k] = $this->process($v);
-        return $items;
+        return array_map($this->process(...), $items);
     }
 }

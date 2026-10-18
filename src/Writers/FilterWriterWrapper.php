@@ -3,37 +3,44 @@
 namespace Hobosoft\Logger\Writers;
 
 use Closure;
-use Hobosoft\Logger\Contracts\HandlerOptions\ResettableInterface;
 use Hobosoft\Logger\Contracts\Handlers\FilterInterface;
 use Hobosoft\Logger\Contracts\Handlers\WriterInterface;
 use Hobosoft\Logger\LogItem;
 
-class FilterWriterWrapper extends WriterWrapper implements WriterInterface, ResettableInterface
+/**
+ * Only passes items accepted by the filter on to the wrapped writer.
+ */
+class FilterWriterWrapper extends WriterWrapper
 {
+    /**
+     * @param FilterInterface|Closure $filter A filter, or a factory that returns one on first use.
+     */
     public function __construct(
-        protected WriterInterface $writer,
+        WriterInterface $writer,
         protected FilterInterface|Closure $filter,
     ) {
-        parent::__construct($this->writer);
+        parent::__construct($writer);
     }
 
-    public function handle(LogItem $record): bool
+    public function handle(LogItem $item): bool
     {
-        if ($this->getFilter()->accept($record)) {
-            return parent::handle($record);
-        }
-        return true;
+        return $this->getFilter()->accept($item) && parent::handle($item);
+    }
+
+    public function handleBatch(array $items): void
+    {
+        parent::handleBatch(array_values(array_filter($items, $this->getFilter()->accept(...))));
     }
 
     private function getFilter(): FilterInterface
     {
-        if (!$this->filter instanceof FilterInterface) {
-            if (!(($filter = ($this->filter)()) instanceof FilterInterface)) {
-                throw new \RuntimeException("The factory Closure should return a FilterInterface");
+        if ($this->filter instanceof Closure) {
+            $filter = ($this->filter)();
+            if (!$filter instanceof FilterInterface) {
+                throw new \RuntimeException('The factory Closure should return a ' . FilterInterface::class);
             }
             $this->filter = $filter;
         }
-
         return $this->filter;
     }
 }

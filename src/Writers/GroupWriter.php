@@ -2,25 +2,33 @@
 
 namespace Hobosoft\Logger\Writers;
 
+use Hobosoft\Logger\Contracts\HandlerOptions\ClosableInterface;
+use Hobosoft\Logger\Contracts\HandlerOptions\FlushableInterface;
 use Hobosoft\Logger\Contracts\HandlerOptions\ResettableInterface;
-use Hobosoft\Logger\Contracts\Handlers\WriterInterface;
-use Hobosoft\Logger\Contracts\Traits\ProcessableHandlerTrait;
+use Hobosoft\Logger\Contracts\Handlers\HandlerInterface;
 use Hobosoft\Logger\LogItem;
 
-class GroupWriter extends AbstractWriter implements WriterInterface
+/**
+ * Passes every item to each of a group of handlers.
+ */
+class GroupWriter extends AbstractWriter
 {
-    use ProcessableHandlerTrait;
-
+    /**
+     * @param array<HandlerInterface> $writers
+     */
     public function __construct(
-        protected array $writers = []
+        protected array $writers = [],
     ) {
     }
 
+    /**
+     * Returns true if at least one handler in the group handled the item.
+     */
     public function handle(LogItem $item): bool
     {
         $ret = false;
-        foreach($this->writers as $writer) {
-            if ($writer->handle($item) === true) {
+        foreach ($this->writers as $writer) {
+            if ($writer->handle(clone $item) === true) {
                 $ret = true;
             }
         }
@@ -30,7 +38,9 @@ class GroupWriter extends AbstractWriter implements WriterInterface
     public function close(): void
     {
         foreach ($this->writers as $writer) {
-            $writer->close();
+            if ($writer instanceof ClosableInterface) {
+                $writer->close();
+            }
         }
     }
 
@@ -46,7 +56,9 @@ class GroupWriter extends AbstractWriter implements WriterInterface
     public function flush(): void
     {
         foreach ($this->writers as $writer) {
-            $writer->flush();
+            if ($writer instanceof FlushableInterface) {
+                $writer->flush();
+            }
         }
     }
 }

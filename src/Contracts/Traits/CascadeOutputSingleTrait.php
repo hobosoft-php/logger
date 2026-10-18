@@ -3,16 +3,15 @@
 namespace Hobosoft\Logger\Contracts\Traits;
 
 use Hobosoft\Logger\CascadeBuilder;
+use Hobosoft\Logger\Contracts\HandlerOptions\ClosableInterface;
+use Hobosoft\Logger\Contracts\HandlerOptions\FlushableInterface;
+use Hobosoft\Logger\Contracts\HandlerOptions\ResettableInterface;
 use Hobosoft\Logger\Contracts\Handlers\HandlerInterface;
-use Hobosoft\Logger\Contracts\LogLevel;
-use Hobosoft\Logger\Exceptions\HandlerDestinationAlreadySetException;
 use Hobosoft\Logger\LogItem;
-use Hobosoft\Logger\Writers\NullWriter;
 
 trait CascadeOutputSingleTrait
 {
     use CascadeNameTrait;
-    use CascadeInputTrait;
 
     protected ?HandlerInterface $outputDestination = null;
 
@@ -23,8 +22,9 @@ trait CascadeOutputSingleTrait
 
     public function handle(LogItem $item): bool
     {
-        if($this->hasOutputDestination())
+        if ($this->hasOutputDestination()) {
             return $this->getOutputDestination()->handle($item);
+        }
         return false;
     }
 
@@ -33,19 +33,58 @@ trait CascadeOutputSingleTrait
         return ($this->outputDestination !== null);
     }
 
-    public function getOutputDestination(): ?HandlerInterface
+    /**
+     * Returns the next handler in the cascade, or a shared NullWriter if none has been set.
+     */
+    public function getOutputDestination(): HandlerInterface
     {
-        return ($this->outputDestination === null) ? CascadeBuilder::getNullWriter() : $this->outputDestination;
+        return $this->outputDestination ?? CascadeBuilder::getNullWriter();
     }
 
-    public function setOutputDestination(?HandlerInterface $handler): ?HandlerInterface
+    public function setOutputDestination(HandlerInterface $handler): HandlerInterface
     {
-        $oldclass = ($this->outputDestination === null) ? 'NULL (not set/not used yet)' : get_class($this->outputDestination);
-        $newclass = get_class($handler);
-        $this->outputDestination = $handler;
-        $this->outputDestination->handle(LogItem::create(LogLevel::Info, "Logger setOutputDestination:  ".get_called_class()));
-        $this->outputDestination->handle(LogItem::create(LogLevel::Info, "   old:  class:   ".$oldclass));
-        $this->outputDestination->handle(LogItem::create(LogLevel::Info, "   new:  class:   ".$newclass, ['channel', 'logger']));
-        return $handler;
+        return ($this->outputDestination = $handler);
+    }
+
+    /*
+     * flush(), close() and reset() are forwarded down the cascade so that calling them on the
+     * start of a cascade reaches every handler in it.  Classes may override them to add their own
+     * behaviour, calling the forward*() helpers to keep propagating.
+     */
+
+    public function flush(): void
+    {
+        $this->forwardFlush();
+    }
+
+    public function close(): void
+    {
+        $this->forwardClose();
+    }
+
+    public function reset(): void
+    {
+        $this->forwardReset();
+    }
+
+    protected function forwardFlush(): void
+    {
+        if ($this->outputDestination instanceof FlushableInterface) {
+            $this->outputDestination->flush();
+        }
+    }
+
+    protected function forwardClose(): void
+    {
+        if ($this->outputDestination instanceof ClosableInterface) {
+            $this->outputDestination->close();
+        }
+    }
+
+    protected function forwardReset(): void
+    {
+        if ($this->outputDestination instanceof ResettableInterface) {
+            $this->outputDestination->reset();
+        }
     }
 }

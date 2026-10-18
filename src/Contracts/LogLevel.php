@@ -55,17 +55,19 @@ enum LogLevel: int
 
     public static function fromMixed(int|string|LogLevel $level): LogLevel
     {
-        if (is_int($level)) {
-            return LogLevel::fromInt($level);
-        } elseif (is_string($level)) {
-            return LogLevel::fromPsr($level);
-        }
-        return $level;
+        return match (true) {
+            is_int($level) => self::from($level),
+            is_string($level) => self::fromString($level),
+            default => $level,
+        };
     }
-    
-    public static function normalize(mixed $level): LogLevel
+
+    /**
+     * Alias of fromMixed(), for normalizing the $level argument of PSR-3 log() calls.
+     */
+    public static function normalize(int|string|LogLevel $level): LogLevel
     {
-        return is_string($level) ? LogLevel::fromPsr($level) : $level;
+        return self::fromMixed($level);
     }
 
     public function getName(?LogLevel $n = null): string

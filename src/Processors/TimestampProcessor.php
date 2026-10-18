@@ -3,26 +3,29 @@
 namespace Hobosoft\Logger\Processors;
 
 use DateTimeImmutable;
-use Hobosoft\Logger\Contracts\Handlers\ProcessorInterface;
 use Hobosoft\Logger\LogItem;
 
-class TimestampProcessor extends AbstractProcessor implements ProcessorInterface
+class TimestampProcessor extends AbstractProcessor
 {
-    const DATETIME_FORMAT = 'Y-m-d H:i:s'; //'Y-m-d H:i:s.v'
-    
-    public function __construct(private bool $asUnixTimestamp = false) {}
+    const string DATETIME_FORMAT = 'Y-m-d H:i:s';
+
+    public function __construct(private bool $asUnixTimestamp = false)
+    {
+    }
 
     public function process(LogItem $item): LogItem
     {
-        $item->context['timestamp'] = $this->formatTimestamp('now');//intval(microtime(true) * 1000000);
+        $item->context['timestamp'] = $this->formatTimestamp(new DateTimeImmutable());
         return $item;
     }
 
-    public function formatTimestamp(int|string $ts): string
+    public function formatTimestamp(DateTimeImmutable|int|string $ts): string|int
     {
-        if ($this->asUnixTimestamp) {
-            return $ts;
-        }
-        return (new DateTimeImmutable($ts))->format(self::DATETIME_FORMAT);
+        $date = match (true) {
+            $ts instanceof DateTimeImmutable => $ts,
+            is_int($ts) => (new DateTimeImmutable())->setTimestamp($ts),
+            default => new DateTimeImmutable($ts),
+        };
+        return $this->asUnixTimestamp ? $date->getTimestamp() : $date->format(self::DATETIME_FORMAT);
     }
 }

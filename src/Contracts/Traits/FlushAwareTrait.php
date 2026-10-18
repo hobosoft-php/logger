@@ -3,7 +3,6 @@
 namespace Hobosoft\Logger\Contracts\Traits;
 
 use Hobosoft\Logger\Contracts\HandlerOptions\FlushableInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\ResettableInterface;
 
 trait FlushAwareTrait
 {

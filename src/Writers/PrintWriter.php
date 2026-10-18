@@ -2,23 +2,16 @@
 
 namespace Hobosoft\Logger\Writers;
 
-use Hobosoft\Logger\Contracts\Handlers\WriterInterface;
-use Hobosoft\Logger\Contracts\Traits\CascadeOutputSingleTrait;
-use Hobosoft\Logger\Contracts\Traits\FormattableHandlerTrait;
 use Hobosoft\Logger\LogItem;
 
-class PrintWriter extends AbstractWriter implements WriterInterface
+/**
+ * Prints each formatted item to the output buffer.
+ */
+class PrintWriter extends AbstractWriter
 {
-    use FormattableHandlerTrait;
-    use CascadeOutputSingleTrait;
-    
     public function handle(LogItem $item): bool
     {
-        print($this->formatRecord($item));
+        print((string) $this->formatRecord($item));
         return true;
-    }
-    
-    public function close(): void
-    {
     }
 }

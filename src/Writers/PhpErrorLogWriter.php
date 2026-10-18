@@ -3,37 +3,34 @@
 namespace Hobosoft\Logger\Writers;
 
 use Hobosoft\Logger\Contracts\Handlers\FormatterInterface;
-use Hobosoft\Logger\Contracts\Handlers\WriterInterface;
+use Hobosoft\Logger\Formatters\LineFormatter;
 use Hobosoft\Logger\LogItem;
 
-class PhpErrorLogWriter extends AbstractWriter implements WriterInterface
+/**
+ * Writes each formatted item with error_log().
+ */
+class PhpErrorLogWriter extends AbstractWriter
 {
-    public const OPERATING_SYSTEM = 0;
-    public const SAPI = 4;
-    
-    protected int $messageType;
-    protected bool $expandNewlines;
-    
+    public const int OPERATING_SYSTEM = 0;
+    public const int SAPI = 4;
+
     /**
-     * @param int  $messageType    Says where the error should go.
-     * @param bool $expandNewlines If set to true, newlines in the message will be expanded to be take multiple log entries
+     * @param int  $messageType    Where the error should go: one of the OPERATING_SYSTEM or SAPI constants.
+     * @param bool $expandNewlines If true, each line of a multi-line message is written as a separate entry.
      *
-     * @throws \InvalidArgumentException If an unsupported message type is set
+     * @throws \InvalidArgumentException If an unsupported message type is given.
      */
-    public function __construct(int $messageType = self::OPERATING_SYSTEM, int|string|Level $level = Level::Debug, bool $bubble = true, bool $expandNewlines = false)
-    {
-        if (false === in_array($messageType, self::getAvailableTypes(), true)) {
-            $message = sprintf('The given message type "%s" is not supported', print_r($messageType, true));
-            
-            throw new \InvalidArgumentException($message);
+    public function __construct(
+        protected int $messageType = self::OPERATING_SYSTEM,
+        protected bool $expandNewlines = false,
+    ) {
+        if (in_array($messageType, self::getAvailableTypes(), true) === false) {
+            throw new \InvalidArgumentException(sprintf('The given message type "%s" is not supported', $messageType));
         }
-        
-        $this->messageType = $messageType;
-        $this->expandNewlines = $expandNewlines;
     }
-    
+
     /**
-     * @return int[] With all available types
+     * @return int[]
      */
     public static function getAvailableTypes(): array
     {
@@ -42,34 +39,19 @@ class PhpErrorLogWriter extends AbstractWriter implements WriterInterface
             self::SAPI,
         ];
     }
-    
-    /**
-     * @inheritDoc
-     */
-    protected function getDefaultFormatter(): FormatterInterface
+
+    public function handle(LogItem $item): bool
     {
-        return new LineFormatter('[%datetime%] %channel%.%level_name%: %message% %context% %extra%');
-    }
-    
-    /**
-     * @inheritDoc
-     */
-    protected function write(LogItem $record): void
-    {
-        if (!$this->expandNewlines) {
-            error_log((string) $record->formatted, $this->messageType);
-            
-            return;
-        }
-        
-        $lines = preg_split('{[\r\n]+}', (string) $record->formatted);
-        if ($lines === false) {
-            $pcreErrorCode = preg_last_error();
-            
-            throw new \RuntimeException('Failed to preg_split formatted string: ' . $pcreErrorCode . ' / '. Utils::pcreLastErrorMessage($pcreErrorCode));
-        }
+        $message = (string) $this->formatRecord($item);
+        $lines = $this->expandNewlines ? preg_split('{[\r\n]+}', $message, flags: PREG_SPLIT_NO_EMPTY) : [rtrim($message, "\r\n")];
         foreach ($lines as $line) {
             error_log($line, $this->messageType);
         }
+        return true;
+    }
+
+    protected function getDefaultFormatter(): FormatterInterface
+    {
+        return new LineFormatter(format: '%channel%.%level_name%: %message% %context%');
     }
 }

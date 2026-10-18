@@ -2,22 +2,20 @@
 
 namespace Hobosoft\Logger\Contracts\Handlers;
 
-use Hobosoft\Logger\Contracts\HandlerOptions\ClosableInterface;
 use Hobosoft\Logger\LogItem;
 
 interface ProcessorInterface
 {
     /**
      * Process a log record.
-     *
-     * @param  LogItem   $item A record to format
      */
-    public function process(LogItem $item): ?LogItem;
-    
+    public function process(LogItem $item): LogItem;
+
     /**
-     * Process a batch of log record.
+     * Process a batch of log records.
      *
-     * @param  array   $items A record to format
+     * @param array<LogItem> $items
+     * @return array<LogItem>
      */
-    public function processBatch(array $items): ?array;
+    public function processBatch(array $items): array;
 }

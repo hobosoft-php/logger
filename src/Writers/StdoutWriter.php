@@ -2,24 +2,10 @@
 
 namespace Hobosoft\Logger\Writers;
 
-use Hobosoft\Logger\Contracts\Handlers\WriterInterface;
-use Hobosoft\Logger\LogItem;
-
-class StdoutWriter extends StreamWriter implements WriterInterface
+class StdoutWriter extends StreamWriter
 {
-    public function __construct()
+    public function __construct(?string $name = null)
     {
-        parent::__construct('php://stdout');
-    }
-
-    public function handle(LogItem $record): bool
-    {
-        parent::handle($record);
-        return true;
-    }
-
-    public function flush(): void
-    {
-        fflush($this->stream);
+        parent::__construct('php://stdout', $name);
     }
 }

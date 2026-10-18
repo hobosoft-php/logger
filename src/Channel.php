@@ -2,24 +2,18 @@
 
 namespace Hobosoft\Logger;
 
-use Closure;
 use Hobosoft\Logger\Contracts\ChannelInterface;
 use Hobosoft\Logger\Contracts\HandlerOptions\ProcessableInterface;
-use Hobosoft\Logger\Contracts\Handlers\HandlerInterface;
-use Hobosoft\Logger\Contracts\Handlers\ProcessorInterface;
+use Hobosoft\Logger\Contracts\LoggerInterface;
 use Hobosoft\Logger\Contracts\LogLevel;
 use Hobosoft\Logger\Contracts\Traits\ProcessableHandlerTrait;
 use Hobosoft\Logger\Processors\ChannelProcessor;
 use Psr\Log\AbstractLogger;
-use Psr\Log\LoggerInterface;
-use Psr\Log\LoggerTrait;
 
 class Channel extends AbstractLogger implements ChannelInterface, ProcessableInterface
 {
-    public ?HandlerInterface $writer;
-    use LoggerTrait;
     use ProcessableHandlerTrait;
-    
+
     private bool $isClosed = false;
 
     public function __construct(
@@ -29,28 +23,33 @@ class Channel extends AbstractLogger implements ChannelInterface, ProcessableInt
         $this->pushProcessor(new ChannelProcessor($name));
     }
 
-    public function log($level, $message, array $context = []): void
-    {
-        if($this->isClosed) {
-            $this->logger->log(LogLevel::Notice, "Channel:  log channel '{$this->name}' is closed.");
-            return;
-        }
-        $this->logger->log($this->processRecord(LogItem::create(LogLevel::normalize($level), $message, $context + ['channel' => $this->name])));
-    }
-    
-    public static function create(LoggerInterface $logger, string $name): Channel
+    public static function create(LoggerInterface $logger, string $name): ChannelInterface
     {
         return $logger->createChannel($name);
     }
-    
+
+    public function getName(): string
+    {
+        return $this->name;
+    }
+
+    public function isClosed(): bool
+    {
+        return $this->isClosed;
+    }
+
+    public function log($level, $message = '', array $context = []): void
+    {
+        if ($this->isClosed) {
+            $this->logger->log(LogLevel::Notice, "Channel:  log channel '{$this->name}' is closed.");
+            return;
+        }
+        $this->logger->log($this->processRecord(LogItem::create(LogLevel::normalize($level), (string) $message, $context)));
+    }
+
     public function close(): void
     {
         $this->logger->closeChannel($this->name);
         $this->isClosed = true;
-    }
-    
-    public function getWriter(): ?HandlerInterface
-    {
-        return $this->writer;
     }
 }
