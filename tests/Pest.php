@@ -1,8 +1,11 @@
 <?php
 
+use Hobosoft\Logger\Contracts\HandlerOptions\ClosableInterface;
+use Hobosoft\Logger\Contracts\HandlerOptions\FlushableInterface;
+use Hobosoft\Logger\Contracts\HandlerOptions\ResettableInterface;
 use Hobosoft\Logger\Contracts\LogLevel;
+use Hobosoft\Logger\Handlers\AbstractHandler;
 use Hobosoft\Logger\LogItem;
-use Hobosoft\Logger\Writers\NullWriter;
 
 /*
 |--------------------------------------------------------------------------
@@ -16,9 +19,9 @@ function logItem(string $message = 'message', LogLevel $level = LogLevel::Info, 
 }
 
 /**
- * Writer that records every item and lifecycle call it receives, for asserting on cascade output.
+ * Handler that records every item and lifecycle call it receives, for asserting on cascade output.
  */
-class CollectingWriter extends NullWriter
+class CollectingWriter extends AbstractHandler implements FlushableInterface, ClosableInterface, ResettableInterface
 {
     public array $items = [];
     public array $batches = [];

@@ -17,11 +17,10 @@ Extend `Hobosoft\Logger\Processors\AbstractProcessor` and you only need to write
 
 | Holder                                                          | Processors run…                                     |
 |-----------------------------------------------------------------|-----------------------------------------------------|
-| [`ProcessorHandler`](handlers.md#processorhandler)              | on every item passing through that cascade step.    |
-| [`ProcessorWriterWrapper`](writers.md#processorwriterwrapper)   | on items about to reach the wrapped writer.         |
-| [`Channel`](logger-and-channels.md#channel-processors)          | on that channel's items only.                       |
+| [`ProcessorHandler`](handlers.md#processorhandler)     | on every item passing through that cascade step. Put one in front of a single branch of a [`GroupHandler`](output.md#grouphandler) to enrich only that branch. |
+| [`Channel`](logger-and-channels.md#channel-processors) | on that channel's items only.                       |
 
-All three use the same stack API:
+Both use the same stack API:
 
 ```php
 $holder->pushProcessor(new HostnameProcessor());            // one processor
@@ -104,15 +103,18 @@ use Hobosoft\Logger\Handlers\ProcessorHandler;
 use Hobosoft\Logger\Logger;
 use Hobosoft\Logger\Processors\HostnameProcessor;
 use Hobosoft\Logger\Processors\TagProcessor;
+use Hobosoft\Library\Output\StreamOutput;
+use Hobosoft\Logger\Handlers\OutputHandler;
 use Hobosoft\Logger\Processors\TimestampProcessor;
-use Hobosoft\Logger\Writers\StdoutWriter;
 
 $enrich = new ProcessorHandler('enrich', [
     new HostnameProcessor(),
     new TagProcessor(['api']),
     new TimestampProcessor(),
 ]);
-$enrich->setOutputDestination((new StdoutWriter())->setFormatter(new LineFormatter()));
+$enrich->setOutputDestination(
+    (new OutputHandler(new StreamOutput(STDOUT, decorated: false)))->setFormatter(new LineFormatter())
+);
 
 $logger = new Logger($enrich);
 $logger->info('Request handled', ['status' => 200]);

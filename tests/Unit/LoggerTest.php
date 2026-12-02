@@ -1,8 +1,10 @@
 <?php
 
+use Hobosoft\Library\Output\StreamOutput;
 use Hobosoft\Logger\CascadeBuilder;
 use Hobosoft\Logger\Contracts\LogLevel;
 use Hobosoft\Logger\Exceptions\InvalidArgumentException;
+use Hobosoft\Logger\Handlers\OutputHandler;
 use Hobosoft\Logger\Handlers\ProcessorHandler;
 use Hobosoft\Logger\Logger;
 use Psr\Log\LoggerInterface;
@@ -49,6 +51,16 @@ it('prints with a line formatter by default', function () {
     ob_start();
     $logger->info('hello');
     expect(ob_get_clean())->toBe("[0] INFO: default: hello \n");
+});
+
+it('wraps an output in an output handler', function () {
+    $stream = fopen('php://memory', 'w+');
+    $logger = new Logger(new StreamOutput($stream, decorated: false));
+    $logger->info('hello');
+
+    rewind($stream);
+    expect($logger->getWriter())->toBeInstanceOf(OutputHandler::class)
+        ->and(stream_get_contents($stream))->toBe("[0] INFO: default: hello \n");
 });
 
 it('builds its writer from a factory closure', function () {

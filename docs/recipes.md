@@ -1,16 +1,19 @@
 # Recipes
 
-Complete setups for common situations. Each one assumes Composer's autoloader is loaded.
+Complete setups for common situations. Each one assumes Composer's autoloader is loaded. You open
+every stream, and you close it. Directories for log files must already exist.
 
 ## CLI tool: readable output on stdout
 
 ```php
+use Hobosoft\Library\Output\StreamOutput;
 use Hobosoft\Logger\Formatters\LineFormatter;
+use Hobosoft\Logger\Handlers\OutputHandler;
 use Hobosoft\Logger\Logger;
-use Hobosoft\Logger\Writers\StdoutWriter;
 
 $logger = new Logger(
-    (new StdoutWriter())->setFormatter(new LineFormatter(format: "%level_name% %message% %context%\n")),
+    (new OutputHandler(new StreamOutput(STDOUT, decorated: false)))
+        ->setFormatter(new LineFormatter(format: "%level_name% %message% %context%\n")),
 );
 
 $logger->info('Importing', ['file' => 'users.csv']);
@@ -20,49 +23,63 @@ $logger->info('Importing', ['file' => 'users.csv']);
 ## Application log file plus errors on stderr
 
 ```php
+use Hobosoft\Library\Output\StreamOutput;
 use Hobosoft\Logger\Contracts\LogLevel;
 use Hobosoft\Logger\Filters\LevelFilter;
 use Hobosoft\Logger\Formatters\LineFormatter;
+use Hobosoft\Logger\Handlers\FilterHandler;
+use Hobosoft\Logger\Handlers\GroupHandler;
+use Hobosoft\Logger\Handlers\OutputHandler;
 use Hobosoft\Logger\Logger;
-use Hobosoft\Logger\Writers\FileWriter;
-use Hobosoft\Logger\Writers\FilterWriterWrapper;
-use Hobosoft\Logger\Writers\GroupWriter;
-use Hobosoft\Logger\Writers\StreamWriter;
+
+$log = fopen('/var/log/myapp/app.log', 'a');
+$errors = new FilterHandler('errors', new LevelFilter(LogLevel::Error));
+$errors->setOutputDestination(
+    (new OutputHandler(new StreamOutput(STDERR, decorated: false)))->setFormatter(new LineFormatter())
+);
 
 $logger = new Logger(
-    new GroupWriter([
-        (new FileWriter('app', '/var/log/myapp/app.log'))->setFormatter(new LineFormatter()),
-        new FilterWriterWrapper(
-            (new StreamWriter('php://stderr'))->setFormatter(new LineFormatter()),
-            new LevelFilter(LogLevel::Error),
-        ),
+    new GroupHandler([
+        (new OutputHandler(new StreamOutput($log, decorated: false)))->setFormatter(new LineFormatter()),
+        $errors,
     ]),
     showTimestamps: true,
 );
 ```
+
+When every destination should receive the same formatted line, one `OutputHandler` around a
+`CombinedOutput` is enough. The group above exists because stderr only receives errors.
 
 ## Route by channel
 
 Give each channel its own file and keep a combined log as well:
 
 ```php
+use Hobosoft\Library\Output\StreamOutput;
+use Hobosoft\Logger\Contracts\Handlers\FilterInterface;
 use Hobosoft\Logger\Filters\ChannelFilter;
 use Hobosoft\Logger\Filters\NoFilter;
 use Hobosoft\Logger\Formatters\LineFormatter;
+use Hobosoft\Logger\Handlers\FilterHandler;
+use Hobosoft\Logger\Handlers\GroupHandler;
+use Hobosoft\Logger\Handlers\OutputHandler;
 use Hobosoft\Logger\Logger;
-use Hobosoft\Logger\Writers\FileWriter;
-use Hobosoft\Logger\Writers\FilterWriterWrapper;
-use Hobosoft\Logger\Writers\GroupWriter;
 
-$file = fn(string $name) => (new FileWriter($name, "/var/log/myapp/{$name}.log"))
-    ->setFormatter(new LineFormatter());
+$branch = function (string $name, FilterInterface $filter): FilterHandler {
+    $stream = fopen("/var/log/myapp/{$name}.log", 'a');
+    $output = (new OutputHandler(new StreamOutput($stream, decorated: false)))
+        ->setFormatter(new LineFormatter());
+    $handler = new FilterHandler($name, $filter);
+    $handler->setOutputDestination($output);
+    return $handler;
+};
 
 $logger = new Logger(
-    new GroupWriter([
-        new FilterWriterWrapper($file('all'), new NoFilter()),
-        new FilterWriterWrapper($file('db'), new ChannelFilter('db')),
-        new FilterWriterWrapper($file('http'), new ChannelFilter('http')),
-        new FilterWriterWrapper($file('other'), new ChannelFilter(['db', 'http'], excludeChannelsInArray: true)),
+    new GroupHandler([
+        $branch('all', new NoFilter()),
+        $branch('db', new ChannelFilter('db')),
+        $branch('http', new ChannelFilter('http')),
+        $branch('other', new ChannelFilter(['db', 'http'], excludeChannelsInArray: true)),
     ]),
     showTimestamps: true,
 );
@@ -77,14 +94,16 @@ Collect a request's records in memory and write them together, either at the end
 when the logger is destroyed:
 
 ```php
+use Hobosoft\Library\Output\StreamOutput;
 use Hobosoft\Logger\Formatters\LineFormatter;
+use Hobosoft\Logger\Handlers\BufferHandler;
+use Hobosoft\Logger\Handlers\OutputHandler;
 use Hobosoft\Logger\Logger;
-use Hobosoft\Logger\Writers\BufferWriter;
-use Hobosoft\Logger\Writers\FileWriter;
 
-$buffer = new BufferWriter('request', maxLines: 500);
+$log = fopen('/var/log/myapp/app.log', 'a');
+$buffer = new BufferHandler('request', maxLines: 500);
 $buffer->setOutputDestination(
-    (new FileWriter('app', '/var/log/myapp/app.log'))->setFormatter(new LineFormatter())
+    (new OutputHandler(new StreamOutput($log, decorated: false)))->setFormatter(new LineFormatter())
 );
 
 $logger = new Logger($buffer, showTimestamps: true);
@@ -115,19 +134,21 @@ $logger->close();
 
 ## Show recent records on an error page
 
-A `BufferWriter` without a destination keeps the most recent records in memory:
+A `BufferHandler` without a destination keeps the most recent records in memory:
 
 ```php
+use Hobosoft\Library\Output\StreamOutput;
 use Hobosoft\Logger\Formatters\LineFormatter;
+use Hobosoft\Logger\Handlers\BufferHandler;
+use Hobosoft\Logger\Handlers\GroupHandler;
+use Hobosoft\Logger\Handlers\OutputHandler;
 use Hobosoft\Logger\Logger;
-use Hobosoft\Logger\Writers\BufferWriter;
-use Hobosoft\Logger\Writers\FileWriter;
-use Hobosoft\Logger\Writers\GroupWriter;
 
-$recent = (new BufferWriter('recent', maxLines: 20))->setFormatter(new LineFormatter());
+$log = fopen('/var/log/myapp/app.log', 'a');
+$recent = (new BufferHandler('recent', maxLines: 20))->setFormatter(new LineFormatter());
 
-$logger = new Logger(new GroupWriter([
-    (new FileWriter('app', '/var/log/myapp/app.log'))->setFormatter(new LineFormatter()),
+$logger = new Logger(new GroupHandler([
+    (new OutputHandler(new StreamOutput($log, decorated: false)))->setFormatter(new LineFormatter()),
     $recent,
 ]), showTimestamps: true);
 
@@ -146,11 +167,14 @@ set_exception_handler(function (Throwable $e) use ($logger, $recent) {
 Using the `JsonLinesFormatter` from [Extending the library](extending.md#formatters):
 
 ```php
+use Hobosoft\Library\Output\StreamOutput;
+use Hobosoft\Logger\Handlers\OutputHandler;
+
 $logger = new Logger(
     new ProcessorHandler('enrich', [new HostnameProcessor(), new TimestampProcessor(asUnixTimestamp: true)]),
 );
 $logger->getWriter()->setOutputDestination(
-    (new StdoutWriter())->setFormatter(new JsonLinesFormatter())
+    (new OutputHandler(new StreamOutput(STDOUT, decorated: false)))->setFormatter(new JsonLinesFormatter())
 );
 
 $logger->info('Order placed', ['order' => 7]);
@@ -160,16 +184,18 @@ $logger->info('Order placed', ['order' => 7]);
 ## Silence logging in tests
 
 ```php
+use Hobosoft\Library\Output\NullOutput;
 use Hobosoft\Logger\Logger;
-use Hobosoft\Logger\Writers\NullWriter;
 
-$service = new InvoiceService(new Logger(new NullWriter()));
+$service = new InvoiceService(new Logger(new NullOutput()));
 ```
 
-Or capture records to assert on them, using a `BufferWriter` with no destination:
+Or capture records to assert on them, using a `BufferHandler` with no destination:
 
 ```php
-$captured = new BufferWriter('test');
+use Hobosoft\Logger\Handlers\BufferHandler;
+
+$captured = new BufferHandler('test');
 $service = new InvoiceService(new Logger($captured));
 
 $service->send(42);

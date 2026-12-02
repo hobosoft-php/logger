@@ -11,13 +11,14 @@ interface HandlerInterface
 }
 ```
 
-The handlers in `Hobosoft\Logger\Handlers` also implement `CascadableOutputSingleInterface`, so each
-has one output destination:
+Most handlers in `Hobosoft\Logger\Handlers` also implement `CascadableOutputSingleInterface`, so each
+has one output destination. `OutputHandler`, `GroupHandler` and `PhpErrorLogHandler` are ends of
+the line; see [Output](output.md).
 
 | Method                               | Description                                                                 |
 |--------------------------------------|-----------------------------------------------------------------------------|
 | `setOutputDestination($handler)`     | Sets the next step and returns it, so calls can be chained.                 |
-| `getOutputDestination()`             | The next step, or the shared `NullWriter` if none is set.                   |
+| `getOutputDestination()`             | The next step, or the shared null handler if none is set.                   |
 | `hasOutputDestination()`             | Whether a next step has been set.                                           |
 | `isCascadeEnd()`                     | The opposite of `hasOutputDestination()`.                                   |
 | `getName()` / `setName()`            | An optional name, useful for identifying steps.                             |
@@ -26,11 +27,14 @@ has one output destination:
 Building a chain:
 
 ```php
+use Hobosoft\Library\Output\StreamOutput;
+use Hobosoft\Logger\Handlers\OutputHandler;
+
 $first = new ProcessorHandler('enrich', [new HostnameProcessor()]);
 $first
     ->setOutputDestination(new FilterHandler('important', new LevelFilter(LogLevel::Notice)))
     ->setOutputDestination(new FormatterHandler('render', new LineFormatter()))
-    ->setOutputDestination(new StdoutWriter());
+    ->setOutputDestination(new OutputHandler(new StreamOutput(STDOUT, decorated: false)));
 
 $logger = new Logger($first);
 ```
@@ -86,9 +90,9 @@ A `FilterHandler` with no filters passes everything on.
 
 ## FormatterHandler
 
-Formats each item with its [formatter](formatters.md) and passes it on. Later writers that keep their
+Formats each item with its [formatter](formatters.md) and passes it on. Later handlers that keep their
 default `PassthruFormatter` write the result unchanged, so a single `FormatterHandler` can format for
-several writers.
+several outputs.
 
 ```php
 use Hobosoft\Logger\Handlers\FormatterHandler;
@@ -97,8 +101,16 @@ new FormatterHandler(string $name, FormatterInterface|Closure $formatter);
 ```
 
 ```php
+use Hobosoft\Library\Output\CombinedOutput;
+use Hobosoft\Library\Output\StreamOutput;
+use Hobosoft\Logger\Handlers\OutputHandler;
+
 $render = new FormatterHandler('render', new LineFormatter());
-$render->setOutputDestination(new GroupWriter([new StdoutWriter(), new FileWriter('file', '/tmp/app.log')]));
+$log = fopen('/tmp/app.log', 'a');
+$render->setOutputDestination(new OutputHandler(new CombinedOutput([
+    new StreamOutput(STDOUT, decorated: false),
+    new StreamOutput($log, decorated: false),
+])));
 ```
 
 `setFormatter()` and `getFormatter()` change or read the formatter later.

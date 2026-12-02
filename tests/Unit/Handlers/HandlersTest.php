@@ -14,12 +14,12 @@ use Hobosoft\Logger\Processors\ChannelProcessor;
 use Hobosoft\Logger\Processors\TagProcessor;
 
 describe('cascade outputs', function () {
-    it('falls back to the shared NullWriter without an output destination', function () {
+    it('falls back to the shared null handler without an output destination', function () {
         $handler = new PassthruHandler('p');
 
         expect($handler->hasOutputDestination())->toBeFalse()
             ->and($handler->isCascadeEnd())->toBeTrue()
-            ->and($handler->getOutputDestination())->toBe(CascadeBuilder::getNullWriter())
+            ->and($handler->getOutputDestination())->toBe(CascadeBuilder::getNullHandler())
             ->and($handler->handle(logItem()))->toBeFalse();
     });
 

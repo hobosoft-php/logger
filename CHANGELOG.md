@@ -7,11 +7,20 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-This release makes the library self-contained and loadable. Previously `Logger` required an
+Records are delivered through `hobosoft/output` instead of the `Hobosoft\Logger\Writers` namespace.
+This release also makes the library self-contained and loadable. Previously `Logger` required an
 uninstalled `hobosoft/config` package, and several writers extended classes that did not exist.
 
 ### Added
 
+- `hobosoft/output` dependency. `Handlers\OutputHandler` formats a record and writes the string to
+  an `OutputInterface` with `OUTPUT_RAW`. `Logger` accepts an `OutputInterface` and wraps it in an
+  `OutputHandler` with a `LineFormatter`. The default logger writes to `php://output`.
+- `Handlers\BufferHandler`, `Handlers\GroupHandler` and `Handlers\PhpErrorLogHandler`.
+- `CascadeBuilder::getNullHandler()` returns the shared discarding handler: an `OutputHandler`
+  around `NullOutput`.
+- When no output formatter is registered, the logger registers `Output\PlainOutputFormatter` so
+  `StreamOutput` and `NullOutput` can be constructed without the console component.
 - `Writers\StreamWriter`: writes to a PHP stream resource or URL/path. Streams opened from a path
   are opened lazily in append mode, closed by `close()`, and reopened on the next write.
 - `Writers\WriterWrapper`: abstract decorator that delegates handling, formatting and lifecycle
@@ -33,9 +42,14 @@ uninstalled `hobosoft/config` package, and several writers extended classes that
 
 ### Changed
 
-- **BC break:** `Logger::__construct(HandlerInterface|Closure|null $writer = null, bool $showTimestamps = false)`.
-  The writer can be any `HandlerInterface`, not only a `ProcessorHandler` or `CascadeBuilder`. A
-  factory closure receives the `Logger` instance.
+- **BC break:** PHP 8.4 or newer is required.
+- **BC break:** `Logger::__construct(HandlerInterface|OutputInterface|Closure|null $writer = null, bool $showTimestamps = false)`.
+  The writer can be any `HandlerInterface`, not only a `ProcessorHandler` or `CascadeBuilder`.
+  An `OutputInterface` is wrapped in an `OutputHandler` with a `LineFormatter`. A factory receives
+  the `Logger` and may return either a handler or an output. The default destination is `php://output`
+  through `StreamOutput`. The caller owns every stream; `close()` does not close it, and paths are
+  not opened lazily.
+- **BC break:** `CascadeBuilder::getNullWriter()` is now `getNullHandler()`.
 - **BC break:** `CascadeBuilder::__construct()` no longer takes a logger argument (it was never used).
 - **BC break:** `LineFormatter`'s `ignoreEmptyContextAndExtra` parameter was renamed to
   `ignoreEmptyContext`, because "extra" fields are not supported.
@@ -44,10 +58,9 @@ uninstalled `hobosoft/config` package, and several writers extended classes that
 - **BC break:** `FormatterInterface::format()` returns `LogItem` and `formatBatch()` returns `array`.
   `ProcessorInterface::process()` returns `LogItem` and `processBatch()` returns `array`.
 - **BC break:** `CascadableOutputSingleInterface` no longer has `isCascadeStart()`.
-  `getOutputDestination()` always returns a handler (a shared `NullWriter` when none is set).
-- **BC break:** `WriterInterface` no longer redeclares the methods it inherits.
-  `FormattableInterface::getFormatter()` returns `FormatterInterface`; a formatter factory closure
-  is resolved before it is returned.
+  `getOutputDestination()` always returns a handler (the shared `getNullHandler()` when none is set).
+- **BC break:** `FormattableInterface::getFormatter()` returns `FormatterInterface`; a formatter
+  factory closure is resolved before it is returned.
 - `Channel` requires a `Contracts\LoggerInterface` instead of any PSR-3 logger.
 - `AbstractWriter` now provides the cascade output, naming and lifecycle behaviour, so concrete
   writers no longer repeat the traits.
@@ -67,6 +80,12 @@ uninstalled `hobosoft/config` package, and several writers extended classes that
 
 ### Removed
 
+- **BC break:** The `Hobosoft\Logger\Writers` namespace and `Contracts\Handlers\WriterInterface`.
+  Use `hobosoft/output` (`StreamOutput`, `ConsoleOutput`, `NullOutput`, `BufferedOutput`,
+  `CombinedOutput`) with `OutputHandler`.
+- **BC break:** `FilterWriterWrapper` and `ProcessorWriterWrapper`. Use `FilterHandler` and
+  `ProcessorHandler`, with an `OutputHandler` as the destination. `GroupHandler` still fans a
+  record out to branches that each format, filter or process it differently.
 - `setOutputDestination()` no longer sends three diagnostic log items into the new destination.
 - `Logger::__destruct()` no longer writes a channel dump to `ROOTPATH/var/debug-*/logger-dump.txt`.
 - All debug output: `print`, `die`, `debug_print_backtrace()`, `CascadeBuilder::traceHandlers()`
@@ -79,8 +98,7 @@ uninstalled `hobosoft/config` package, and several writers extended classes that
 - `EntrypointHandler` and `AbstractFilter` (empty or no-op).
 - `CascadeOutputManyTrait`, `CascadableOutputManyInterface` and `CascadeInputTrait` (unused; the
   input-source list was never filled in).
-- `ProcessorWriter` (use `ProcessorHandler` or `ProcessorWriterWrapper`) and `FormattableWriter`
-  (use `FormatterHandler`).
+- `ProcessorWriter` (use `ProcessorHandler`) and `FormattableWriter` (use `FormatterHandler`).
 - `AbstractHandler::asHandler()`, `Channel::$writer` and `Channel::getWriter()`.
 
 ### Fixed

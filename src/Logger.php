@@ -3,6 +3,8 @@
 namespace Hobosoft\Logger;
 
 use Closure;
+use Hobosoft\Library\Output\OutputInterface;
+use Hobosoft\Library\Output\StreamOutput;
 use Hobosoft\Logger\Contracts\HandlerOptions\ClosableInterface;
 use Hobosoft\Logger\Contracts\HandlerOptions\FlushableInterface;
 use Hobosoft\Logger\Contracts\HandlerOptions\ProcessableInterface;
@@ -16,9 +18,9 @@ use Hobosoft\Logger\Contracts\Traits\FlushAwareTrait;
 use Hobosoft\Logger\Contracts\Traits\ResetAwareTrait;
 use Hobosoft\Logger\Exceptions\InvalidArgumentException;
 use Hobosoft\Logger\Formatters\LineFormatter;
+use Hobosoft\Logger\Handlers\OutputHandler;
 use Hobosoft\Logger\Handlers\ProcessorHandler;
 use Hobosoft\Logger\Processors\TimestampProcessor;
-use Hobosoft\Logger\Writers\PrintWriter;
 use Psr\Log\AbstractLogger as PsrAbstractLogger;
 use Psr\Log\LoggerInterface as PsrLoggerInterface;
 
@@ -29,23 +31,29 @@ class Logger extends PsrAbstractLogger implements LoggerInterface, ResettableInt
     protected HandlerInterface $writer;
 
     /**
-     * @param HandlerInterface|Closure|null $writer The handler at the start of the cascade, or a factory
-     *                                              receiving this logger and returning one.  Defaults to
-     *                                              printing each item with a LineFormatter.
+     * @param HandlerInterface|OutputInterface|Closure|null $writer The handler at the start of the cascade,
+     *        an output wrapped in an OutputHandler with a LineFormatter, or a factory receiving this
+     *        logger and returning either. Defaults to writing each item to php://output with a LineFormatter.
      */
     public function __construct(
-        HandlerInterface|Closure|null $writer = null,
+        HandlerInterface|OutputInterface|Closure|null $writer = null,
         protected bool $showTimestamps = false,
     ) {
         if ($writer instanceof Closure) {
             $writer = $writer($this);
         }
+        if ($writer instanceof OutputInterface) {
+            $writer = (new OutputHandler($writer))->setFormatter(new LineFormatter());
+        }
         if ($writer === null) {
             $writer = new ProcessorHandler('logger_processor');
-            $writer->setOutputDestination((new PrintWriter())->setFormatter(new LineFormatter()));
+            $writer->setOutputDestination(
+                (new OutputHandler(new StreamOutput(fopen('php://output', 'w'), decorated: false)))
+                    ->setFormatter(new LineFormatter())
+            );
         }
         if (!$writer instanceof HandlerInterface) {
-            throw new InvalidArgumentException('The Logger writer factory must return a ' . HandlerInterface::class . ' instance.');
+            throw new InvalidArgumentException('The Logger writer factory must return a ' . HandlerInterface::class . ' or ' . OutputInterface::class . ' instance.');
         }
         if ($writer instanceof CascadeBuilder && $writer->isImitating() === false) {
             $writer->imitate(new ProcessorHandler('logger_processor'));

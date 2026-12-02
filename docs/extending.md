@@ -57,7 +57,10 @@ final class PsrPlaceholderProcessor extends AbstractProcessor
 }
 
 $handler = new ProcessorHandler('main', [new PsrPlaceholderProcessor()]);
-$handler->setOutputDestination((new PrintWriter())->setFormatter(new LineFormatter()));
+$handler->setOutputDestination(
+    (new OutputHandler(new StreamOutput(fopen('php://output', 'w'), decorated: false)))
+        ->setFormatter(new LineFormatter())
+);
 
 (new Logger($handler))->info('User {user} logged in', ['user' => 'ana']);
 // [0] INFO: default: User ana logged in {"user":"ana"}
@@ -111,7 +114,9 @@ final class JsonLinesFormatter extends AbstractFormatter
     }
 }
 
-$logger = new Logger((new StdoutWriter())->setFormatter(new JsonLinesFormatter()));
+$logger = new Logger(
+    (new OutputHandler(new StreamOutput(STDOUT, decorated: false)))->setFormatter(new JsonLinesFormatter())
+);
 $logger->info('Started', ['pid' => 1234]);
 // {"level":200,"level_name":"INFO","message":"Started","context":{"pid":1234}}
 ```
@@ -119,44 +124,28 @@ $logger->info('Started', ['pid' => 1234]);
 To change the line layout instead, extend `LineFormatter` and override its `SIMPLE_FORMAT`
 constant, or simply pass `format:` to the constructor.
 
-## Writers
+## Output
 
-Extend `AbstractWriter` and implement `handle()`. Call `$this->formatRecord($item)` to apply the
-writer's formatter, and cast the result to a string. Override `flush()`, `close()` or `reset()` if
-your writer holds state; the inherited versions only pass the call on to an output destination.
+Records leave the cascade through an [`OutputHandler`](output.md#outputhandler), which writes the
+formatted string to any `Hobosoft\Library\Output\OutputInterface`. For a destination the output
+library already has — a stream, the console, a buffer, or several outputs at once — construct that
+class and pass it in. `BufferedOutput` keeps the text so a test can read it back:
 
 ```php
+use Hobosoft\Library\Output\BufferedOutput;
 use Hobosoft\Logger\Formatters\LineFormatter;
-use Hobosoft\Logger\LogItem;
-use Hobosoft\Logger\Writers\AbstractWriter;
+use Hobosoft\Logger\Handlers\OutputHandler;
 
-final class MemoryWriter extends AbstractWriter
-{
-    /** @var string[] */
-    public array $lines = [];
-
-    public function handle(LogItem $item): bool
-    {
-        $this->lines[] = (string) $this->formatRecord($item);
-        return true;
-    }
-
-    public function reset(): void
-    {
-        $this->lines = [];
-    }
-}
-
-$memory = (new MemoryWriter())->setFormatter(new LineFormatter(format: '%level_name%: %message%'));
-$logger = new Logger($memory);
+$memory = new BufferedOutput(decorated: false);
+$handler = (new OutputHandler($memory))->setFormatter(new LineFormatter(format: "%level_name%: %message%\n"));
+$logger = new Logger($handler);
 $logger->info('yes');
 
-$memory->lines;     // ['INFO: yes']
-$logger->reset();
-$memory->lines;     // []
+$memory->fetch();   // "INFO: yes\n"
 ```
 
-To give a writer a different default formatter, override `getDefaultFormatter()`:
+To give an `OutputHandler` a different default formatter, subclass it and override
+`getDefaultFormatter()`:
 
 ```php
 protected function getDefaultFormatter(): FormatterInterface
@@ -165,28 +154,9 @@ protected function getDefaultFormatter(): FormatterInterface
 }
 ```
 
-### Decorating a writer
-
-To add behaviour around an existing writer, extend `WriterWrapper`. It already delegates everything,
-so you only override what you change:
-
-```php
-use Hobosoft\Logger\LogItem;
-use Hobosoft\Logger\Writers\WriterWrapper;
-
-final class CountingWriter extends WriterWrapper
-{
-    public int $count = 0;
-
-    public function handle(LogItem $item): bool
-    {
-        $this->count++;
-        return parent::handle($item);
-    }
-}
-
-$counter = new CountingWriter((new StdoutWriter())->setFormatter(new LineFormatter()));
-```
+To send records somewhere else, implement `OutputInterface` (see the `hobosoft/output` package) and
+pass that object to `OutputHandler`. `handle()` on the handler casts the formatted item to a string
+and calls `write()` with `OUTPUT_RAW`.
 
 ## Handlers
 

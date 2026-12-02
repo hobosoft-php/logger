@@ -2,7 +2,7 @@
 
 ## Installation
 
-The library needs PHP 8.3 or newer.
+The library needs PHP 8.4 or newer, and [`hobosoft/output`](https://github.com/hobosoft/output).
 
 ```bash
 composer require hobosoft/logger
@@ -71,27 +71,30 @@ See [Logger and channels](logger-and-channels.md) for more.
 
 ## Choosing where records go
 
-Pass a handler or writer to the constructor to control where records end up. This example writes
-to a file:
+Pass a handler, or any `OutputInterface`, to the constructor. This example appends to a file.
+You open the stream, and you close it:
 
 ```php
+use Hobosoft\Library\Output\StreamOutput;
 use Hobosoft\Logger\Formatters\LineFormatter;
+use Hobosoft\Logger\Handlers\OutputHandler;
 use Hobosoft\Logger\Logger;
-use Hobosoft\Logger\Writers\FileWriter;
 
-$writer = (new FileWriter('app', '/var/log/myapp/app.log'))
+$log = fopen('/var/log/myapp/app.log', 'a');
+$handler = (new OutputHandler(new StreamOutput($log, decorated: false)))
     ->setFormatter(new LineFormatter());
 
-$logger = new Logger($writer, showTimestamps: true);
+$logger = new Logger($handler, showTimestamps: true);
 $logger->error('Something broke');
 ```
 
-> Writers use a `PassthruFormatter` unless you give them another formatter. A passthru-formatted
-> record is written as `LEVEL:  message` with no newline, so you will almost always want to call
-> `setFormatter()` on writers that produce text.
+> An `OutputHandler` uses a `PassthruFormatter` unless you give it another formatter. A
+> passthru-formatted record is written as `LEVEL:  message` with no newline, so you will almost
+> always want to call `setFormatter()` on handlers that produce text. Passing an `OutputInterface`
+> straight to `new Logger()` installs a `LineFormatter` for you.
 
 ## Next steps
 
 - Learn how records flow in [Core concepts](concepts.md).
-- Browse the available [writers](writers.md), [processors](processors.md) and [filters](filters.md).
+- Browse [output](output.md), [processors](processors.md) and [filters](filters.md).
 - Copy a complete setup from [Recipes](recipes.md).

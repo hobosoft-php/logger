@@ -15,18 +15,21 @@ Extend `Hobosoft\Logger\Formatters\AbstractFormatter` and you only need to write
 
 ## Where formatters are used
 
-- **Every writer** has a formatter, set with `setFormatter()` and read with `getFormatter()`. The
-  default is `PassthruFormatter`. `PhpErrorLogWriter` is the exception and defaults to a
-  `LineFormatter`.
+- **`OutputHandler`**, **`BufferHandler`** and **`PhpErrorLogHandler`** each have a formatter, set
+  with `setFormatter()` and read with `getFormatter()`. The default is `PassthruFormatter`.
+  `PhpErrorLogHandler` is the exception and defaults to a `LineFormatter`.
 - **[`FormatterHandler`](handlers.md#formatterhandler)** formats items as a cascade step, before
   they reach later handlers.
 
-`setFormatter()` returns the writer, so you can create and configure a writer in one expression.
+`setFormatter()` returns the handler, so you can create and configure one in one expression.
 It also accepts a lazy `Closure`:
 
 ```php
-$writer = (new StdoutWriter())->setFormatter(new LineFormatter());
-$writer = (new StdoutWriter())->setFormatter(fn() => new LineFormatter());
+use Hobosoft\Library\Output\StreamOutput;
+use Hobosoft\Logger\Handlers\OutputHandler;
+
+$handler = (new OutputHandler(new StreamOutput(STDOUT, decorated: false)))->setFormatter(new LineFormatter());
+$handler = (new OutputHandler(new StreamOutput(STDOUT, decorated: false)))->setFormatter(fn() => new LineFormatter());
 ```
 
 ## LineFormatter
@@ -113,9 +116,10 @@ $logger->error('Payment failed', ['exception' => new RuntimeException('Card decl
 
 ## PassthruFormatter
 
-Leaves the item untouched. It is the default formatter for writers. An item that was never
-formatted is written as its `LEVEL:  message` string, with no newline. A writer placed after a
-`FormatterHandler` keeps the passthru default, so it writes what the handler produced.
+Leaves the item untouched. It is the default formatter for `OutputHandler` and `BufferHandler`. An
+item that was never formatted is written as its `LEVEL:  message` string, with no newline. An
+`OutputHandler` placed after a `FormatterHandler` keeps the passthru default, so it writes what the
+handler produced.
 
 ```php
 use Hobosoft\Logger\Formatters\PassthruFormatter;
@@ -131,7 +135,7 @@ or `LEVEL:  message`.
 ```php
 use Hobosoft\Logger\Formatters\NewlineInsertingFormatter;
 
-$writer->setFormatter(new NewlineInsertingFormatter());
+$output->setFormatter(new NewlineInsertingFormatter());
 $logger->info('Hi');
 // INFO:  Hi\n
 ```

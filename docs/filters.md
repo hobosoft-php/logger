@@ -14,10 +14,9 @@ interface FilterInterface
 
 | Holder                                                      | Effect                                                                 |
 |-------------------------------------------------------------|------------------------------------------------------------------------|
-| [`FilterHandler`](handlers.md#filterhandler)                | Gates a cascade step. The item continues only if **every** filter accepts it. |
-| [`FilterWriterWrapper`](writers.md#filterwriterwrapper)     | Gates a single writer. Most useful inside a `GroupWriter`.             |
+| [`FilterHandler`](handlers.md#filterhandler) | Gates the next step. The item continues only if **every** filter accepts it. Inside a [`GroupHandler`](output.md#grouphandler), one branch can keep a stricter filter than the others. |
 
-Both accept a filter instance or a lazy `Closure` factory.
+A `FilterHandler` accepts a filter instance, a list of them, or a lazy `Closure` factory.
 
 ## Built-in filters
 
@@ -92,14 +91,17 @@ use Hobosoft\Logger\Filters\ChannelFilter;
 use Hobosoft\Logger\Filters\LevelFilter;
 use Hobosoft\Logger\Formatters\LineFormatter;
 use Hobosoft\Logger\Handlers\FilterHandler;
+use Hobosoft\Library\Output\StreamOutput;
+use Hobosoft\Logger\Handlers\OutputHandler;
 use Hobosoft\Logger\Logger;
-use Hobosoft\Logger\Writers\StdoutWriter;
 
 $filter = new FilterHandler('db-problems', [
     new ChannelFilter('db'),
     new LevelFilter(LogLevel::Warning, LogLevel::Error),
 ]);
-$filter->setOutputDestination((new StdoutWriter())->setFormatter(new LineFormatter()));
+$filter->setOutputDestination(
+    (new OutputHandler(new StreamOutput(STDOUT, decorated: false)))->setFormatter(new LineFormatter())
+);
 
 $logger = new Logger($filter);
 $db = $logger->createChannel('db');
@@ -109,7 +111,7 @@ $db->warning('Slow query');          // written
 $logger->error('Not from db');       // dropped: default channel
 ```
 
-For "either/or" routing, send items to several writers with a `GroupWriter`, each with its own
-`FilterWriterWrapper`; see [Recipes](recipes.md#route-by-channel).
+For "either/or" routing, send items to several handlers with a `GroupHandler`, and put a
+`FilterHandler` on each branch; see [Recipes](recipes.md#route-by-channel).
 
 To write your own, see [Extending the library](extending.md#filters).
