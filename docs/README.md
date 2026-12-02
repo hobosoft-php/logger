@@ -16,11 +16,11 @@
 
 | Namespace                    | Classes                                                                                                                                                      |
 |------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `Hobosoft\Logger`            | `Logger`, `Channel`, `LogItem`, `CascadeBuilder`                                                                                                             |
-| `Hobosoft\Logger\Contracts`  | `LogLevel`, `LoggerInterface`, `ChannelInterface`, plus the `Handlers\*`, `HandlerOptions\*` and `Traits\*` building blocks                                  |
-| `Hobosoft\Logger\Processors` | `AbstractProcessor`, `ChannelProcessor`, `HostnameProcessor`, `TagProcessor`, `TimestampProcessor`                                                           |
-| `Hobosoft\Logger\Filters`    | `LevelFilter`, `ChannelFilter`, `TagFilter`, `NoFilter`                                                                                                      |
-| `Hobosoft\Logger\Formatters` | `AbstractFormatter`, `LineFormatter`, `PassthruFormatter`, `NewlineInsertingFormatter`                                                                       |
-| `Hobosoft\Logger\Handlers`   | `AbstractHandler`, `ProcessorHandler`, `FilterHandler`, `FormatterHandler`, `PassthruHandler`, `OutputHandler`, `BufferHandler`, `GroupHandler`, `PhpErrorLogHandler` |
-| `Hobosoft\Logger\Output`     | `PlainOutputFormatter` (used only when no other output formatter is registered)                                                                              |
-| `Hobosoft\Logger\Exceptions` | `InvalidArgumentException`, `ChannelAlreadyCreatedException`                                                                                                 |
+| `Hobosoft\Library\Logger`            | `Logger`, `Channel`, `LogItem`, `CascadeBuilder`                                                                                                             |
+| `Hobosoft\Library\Logger\Contracts`  | `LogLevel`, `LoggerInterface`, `ChannelInterface`, plus the `Handlers\*`, `HandlerOptions\*` and `Traits\*` building blocks                                  |
+| `Hobosoft\Library\Logger\Processors` | `AbstractProcessor`, `ChannelProcessor`, `HostnameProcessor`, `TagProcessor`, `TimestampProcessor`                                                           |
+| `Hobosoft\Library\Logger\Filters`    | `LevelFilter`, `ChannelFilter`, `TagFilter`, `NoFilter`                                                                                                      |
+| `Hobosoft\Library\Logger\Formatters` | `AbstractFormatter`, `LineFormatter`, `PassthruFormatter`, `NewlineInsertingFormatter`                                                                       |
+| `Hobosoft\Library\Logger\Handlers`   | `AbstractHandler`, `ProcessorHandler`, `FilterHandler`, `FormatterHandler`, `PassthruHandler`, `OutputHandler`, `BufferHandler`, `GroupHandler`, `PhpErrorLogHandler` |
+| `Hobosoft\Library\Logger\Output`     | `PlainOutputFormatter` (used only when no other output formatter is registered)                                                                              |
+| `Hobosoft\Library\Logger\Exceptions` | `InvalidArgumentException`, `ChannelAlreadyCreatedException`                                                                                                 |

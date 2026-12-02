@@ -1,10 +1,10 @@
 <?php
 
-use Hobosoft\Logger\Contracts\LogLevel;
-use Hobosoft\Logger\Filters\ChannelFilter;
-use Hobosoft\Logger\Filters\LevelFilter;
-use Hobosoft\Logger\Filters\NoFilter;
-use Hobosoft\Logger\Filters\TagFilter;
+use Hobosoft\Library\Logger\Contracts\LogLevel;
+use Hobosoft\Library\Logger\Filters\ChannelFilter;
+use Hobosoft\Library\Logger\Filters\LevelFilter;
+use Hobosoft\Library\Logger\Filters\NoFilter;
+use Hobosoft\Library\Logger\Filters\TagFilter;
 
 describe('NoFilter', function () {
     it('accepts everything', function () {

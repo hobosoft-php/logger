@@ -1,20 +1,20 @@
 <?php
 
-namespace Hobosoft\Logger;
+namespace Hobosoft\Library\Logger;
 
 use BadMethodCallException;
 use Hobosoft\Library\Output\NullOutput;
-use Hobosoft\Logger\Contracts\HandlerOptions\CascadableOutputSingleInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\ClosableInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\FlushableInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\ResettableInterface;
-use Hobosoft\Logger\Contracts\Handlers\FilterInterface;
-use Hobosoft\Logger\Contracts\Handlers\FormatterInterface;
-use Hobosoft\Logger\Contracts\Handlers\HandlerInterface;
-use Hobosoft\Logger\Contracts\Handlers\ProcessorInterface;
-use Hobosoft\Logger\Exceptions\InvalidArgumentException;
-use Hobosoft\Logger\Handlers\AbstractHandler;
-use Hobosoft\Logger\Handlers\OutputHandler;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\CascadableOutputSingleInterface;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\ClosableInterface;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\FlushableInterface;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\ResettableInterface;
+use Hobosoft\Library\Logger\Contracts\Handlers\FilterInterface;
+use Hobosoft\Library\Logger\Contracts\Handlers\FormatterInterface;
+use Hobosoft\Library\Logger\Contracts\Handlers\HandlerInterface;
+use Hobosoft\Library\Logger\Contracts\Handlers\ProcessorInterface;
+use Hobosoft\Library\Logger\Exceptions\InvalidArgumentException;
+use Hobosoft\Library\Logger\Handlers\AbstractHandler;
+use Hobosoft\Library\Logger\Handlers\OutputHandler;
 
 /**
  * Stands in for ("imitates") the handler at the start of a cascade, forwarding handle() and any

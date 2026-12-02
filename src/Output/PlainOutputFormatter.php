@@ -1,6 +1,6 @@
 <?php
 
-namespace Hobosoft\Logger\Output;
+namespace Hobosoft\Library\Logger\Output;
 
 use Hobosoft\Library\Output\Formatter\OutputFormatterInterface;
 use Hobosoft\Library\Output\Formatter\OutputFormatterStyleInterface;

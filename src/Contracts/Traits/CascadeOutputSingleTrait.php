@@ -1,13 +1,13 @@
 <?php
 
-namespace Hobosoft\Logger\Contracts\Traits;
+namespace Hobosoft\Library\Logger\Contracts\Traits;
 
-use Hobosoft\Logger\CascadeBuilder;
-use Hobosoft\Logger\Contracts\HandlerOptions\ClosableInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\FlushableInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\ResettableInterface;
-use Hobosoft\Logger\Contracts\Handlers\HandlerInterface;
-use Hobosoft\Logger\LogItem;
+use Hobosoft\Library\Logger\CascadeBuilder;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\ClosableInterface;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\FlushableInterface;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\ResettableInterface;
+use Hobosoft\Library\Logger\Contracts\Handlers\HandlerInterface;
+use Hobosoft\Library\Logger\LogItem;
 
 trait CascadeOutputSingleTrait
 {

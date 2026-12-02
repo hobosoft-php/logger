@@ -1,8 +1,8 @@
 <?php
 
-namespace Hobosoft\Logger\Contracts\HandlerOptions;
+namespace Hobosoft\Library\Logger\Contracts\HandlerOptions;
 
-use Hobosoft\Logger\Contracts\Handlers\HandlerInterface;
+use Hobosoft\Library\Logger\Contracts\Handlers\HandlerInterface;
 
 interface CascadableOutputSingleInterface extends HandlerInterface
 {

@@ -1,12 +1,12 @@
 <?php
 
-namespace Hobosoft\Logger\Handlers;
+namespace Hobosoft\Library\Logger\Handlers;
 
-use Hobosoft\Logger\Contracts\HandlerOptions\ClosableInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\FlushableInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\ResettableInterface;
-use Hobosoft\Logger\Contracts\Handlers\HandlerInterface;
-use Hobosoft\Logger\LogItem;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\ClosableInterface;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\FlushableInterface;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\ResettableInterface;
+use Hobosoft\Library\Logger\Contracts\Handlers\HandlerInterface;
+use Hobosoft\Library\Logger\LogItem;
 
 /**
  * Passes a clone of every item to each handler in a group.

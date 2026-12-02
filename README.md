@@ -7,7 +7,7 @@ record before an [output](docs/output.md) sends it somewhere. You can split the 
 **channels** for different parts of your application.
 
 ```php
-use Hobosoft\Logger\Logger;
+use Hobosoft\Library\Logger\Logger;
 
 $logger = new Logger();
 
@@ -53,13 +53,13 @@ Send everything to a file with timestamps, and print only errors to stdout:
 
 ```php
 use Hobosoft\Library\Output\StreamOutput;
-use Hobosoft\Logger\Contracts\LogLevel;
-use Hobosoft\Logger\Filters\LevelFilter;
-use Hobosoft\Logger\Formatters\LineFormatter;
-use Hobosoft\Logger\Handlers\FilterHandler;
-use Hobosoft\Logger\Handlers\GroupHandler;
-use Hobosoft\Logger\Handlers\OutputHandler;
-use Hobosoft\Logger\Logger;
+use Hobosoft\Library\Logger\Contracts\LogLevel;
+use Hobosoft\Library\Logger\Filters\LevelFilter;
+use Hobosoft\Library\Logger\Formatters\LineFormatter;
+use Hobosoft\Library\Logger\Handlers\FilterHandler;
+use Hobosoft\Library\Logger\Handlers\GroupHandler;
+use Hobosoft\Library\Logger\Handlers\OutputHandler;
+use Hobosoft\Library\Logger\Logger;
 
 $stdout = (new OutputHandler(new StreamOutput(STDOUT, decorated: false)))
     ->setFormatter(new LineFormatter());

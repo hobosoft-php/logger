@@ -1,10 +1,10 @@
 <?php
 
-namespace Hobosoft\Logger\Filters;
+namespace Hobosoft\Library\Logger\Filters;
 
-use Hobosoft\Logger\Contracts\Handlers\FilterInterface;
-use Hobosoft\Logger\Contracts\LogLevel;
-use Hobosoft\Logger\LogItem;
+use Hobosoft\Library\Logger\Contracts\Handlers\FilterInterface;
+use Hobosoft\Library\Logger\Contracts\LogLevel;
+use Hobosoft\Library\Logger\LogItem;
 
 class LevelFilter implements FilterInterface
 {

@@ -1,9 +1,9 @@
 <?php
 
-use Hobosoft\Logger\Processors\ChannelProcessor;
-use Hobosoft\Logger\Processors\HostnameProcessor;
-use Hobosoft\Logger\Processors\TagProcessor;
-use Hobosoft\Logger\Processors\TimestampProcessor;
+use Hobosoft\Library\Logger\Processors\ChannelProcessor;
+use Hobosoft\Library\Logger\Processors\HostnameProcessor;
+use Hobosoft\Library\Logger\Processors\TagProcessor;
+use Hobosoft\Library\Logger\Processors\TimestampProcessor;
 
 it('adds the channel to the context', function () {
     $item = (new ChannelProcessor('db'))->process(logItem(context: ['channel' => 'old', 'x' => 1]));

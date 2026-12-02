@@ -1,11 +1,11 @@
 <?php
 
-use Hobosoft\Logger\Contracts\HandlerOptions\ClosableInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\FlushableInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\ResettableInterface;
-use Hobosoft\Logger\Contracts\LogLevel;
-use Hobosoft\Logger\Handlers\AbstractHandler;
-use Hobosoft\Logger\LogItem;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\ClosableInterface;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\FlushableInterface;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\ResettableInterface;
+use Hobosoft\Library\Logger\Contracts\LogLevel;
+use Hobosoft\Library\Logger\Handlers\AbstractHandler;
+use Hobosoft\Library\Logger\LogItem;
 
 /*
 |--------------------------------------------------------------------------

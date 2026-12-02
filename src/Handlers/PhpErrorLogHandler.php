@@ -1,12 +1,12 @@
 <?php
 
-namespace Hobosoft\Logger\Handlers;
+namespace Hobosoft\Library\Logger\Handlers;
 
-use Hobosoft\Logger\Contracts\HandlerOptions\FormattableInterface;
-use Hobosoft\Logger\Contracts\Handlers\FormatterInterface;
-use Hobosoft\Logger\Contracts\Traits\FormattableHandlerTrait;
-use Hobosoft\Logger\Formatters\LineFormatter;
-use Hobosoft\Logger\LogItem;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\FormattableInterface;
+use Hobosoft\Library\Logger\Contracts\Handlers\FormatterInterface;
+use Hobosoft\Library\Logger\Contracts\Traits\FormattableHandlerTrait;
+use Hobosoft\Library\Logger\Formatters\LineFormatter;
+use Hobosoft\Library\Logger\LogItem;
 
 /**
  * Writes each formatted item with error_log().

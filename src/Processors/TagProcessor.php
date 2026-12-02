@@ -1,8 +1,8 @@
 <?php
 
-namespace Hobosoft\Logger\Processors;
+namespace Hobosoft\Library\Logger\Processors;
 
-use Hobosoft\Logger\LogItem;
+use Hobosoft\Library\Logger\LogItem;
 
 class TagProcessor extends AbstractProcessor
 {

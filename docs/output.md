@@ -25,8 +25,8 @@ and a path is not opened for you.
 
 ```php
 use Hobosoft\Library\Output\StreamOutput;
-use Hobosoft\Logger\Formatters\LineFormatter;
-use Hobosoft\Logger\Handlers\OutputHandler;
+use Hobosoft\Library\Logger\Formatters\LineFormatter;
+use Hobosoft\Library\Logger\Handlers\OutputHandler;
 
 $stdout = (new OutputHandler(new StreamOutput(STDOUT, decorated: false)))
     ->setFormatter(new LineFormatter());
@@ -50,7 +50,7 @@ the stderr stream.
 ## OutputHandler
 
 ```php
-use Hobosoft\Logger\Handlers\OutputHandler;
+use Hobosoft\Library\Logger\Handlers\OutputHandler;
 
 new OutputHandler(OutputInterface $output);
 ```
@@ -121,7 +121,7 @@ Collects formatted items and passes them to its output destination as one batch 
 - `close()` or `reset()` is called, including when the logger is destroyed.
 
 ```php
-use Hobosoft\Logger\Handlers\BufferHandler;
+use Hobosoft\Library\Logger\Handlers\BufferHandler;
 
 new BufferHandler(string $name, int $maxLines = 1000);
 ```
@@ -169,10 +169,10 @@ Use a group when the branches are not identical: a different formatter, or a
 in front of one destination. `CombinedOutput` cannot do that, because it only sees the string.
 
 ```php
-use Hobosoft\Logger\Contracts\LogLevel;
-use Hobosoft\Logger\Filters\LevelFilter;
-use Hobosoft\Logger\Handlers\FilterHandler;
-use Hobosoft\Logger\Handlers\GroupHandler;
+use Hobosoft\Library\Logger\Contracts\LogLevel;
+use Hobosoft\Library\Logger\Filters\LevelFilter;
+use Hobosoft\Library\Logger\Handlers\FilterHandler;
+use Hobosoft\Library\Logger\Handlers\GroupHandler;
 
 $stderr = (new OutputHandler(new StreamOutput(STDERR, decorated: false)))
     ->setFormatter(new LineFormatter());
@@ -193,7 +193,7 @@ Because each handler gets its own clone, formatters on different branches do not
 Writes each item with `error_log()`. Where that ends up depends on the `error_log` ini setting.
 
 ```php
-use Hobosoft\Logger\Handlers\PhpErrorLogHandler;
+use Hobosoft\Library\Logger\Handlers\PhpErrorLogHandler;
 
 new PhpErrorLogHandler(
     int $messageType = PhpErrorLogHandler::OPERATING_SYSTEM,

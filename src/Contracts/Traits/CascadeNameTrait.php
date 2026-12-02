@@ -1,6 +1,6 @@
 <?php
 
-namespace Hobosoft\Logger\Contracts\Traits;
+namespace Hobosoft\Library\Logger\Contracts\Traits;
 
 trait CascadeNameTrait
 {

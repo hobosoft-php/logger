@@ -1,8 +1,8 @@
 <?php
 
-namespace Hobosoft\Logger\Contracts\Traits;
+namespace Hobosoft\Library\Logger\Contracts\Traits;
 
-use Hobosoft\Logger\Contracts\HandlerOptions\ResettableInterface;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\ResettableInterface;
 
 trait ResetAwareTrait
 {

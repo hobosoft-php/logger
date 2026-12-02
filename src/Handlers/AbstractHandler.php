@@ -1,9 +1,9 @@
 <?php
 
-namespace Hobosoft\Logger\Handlers;
+namespace Hobosoft\Library\Logger\Handlers;
 
-use Hobosoft\Logger\Contracts\Handlers\HandlerInterface;
-use Hobosoft\Logger\LogItem;
+use Hobosoft\Library\Logger\Contracts\Handlers\HandlerInterface;
+use Hobosoft\Library\Logger\LogItem;
 
 abstract class AbstractHandler implements HandlerInterface
 {

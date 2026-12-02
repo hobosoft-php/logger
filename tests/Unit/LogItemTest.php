@@ -1,7 +1,7 @@
 <?php
 
-use Hobosoft\Logger\Contracts\LogLevel;
-use Hobosoft\Logger\LogItem;
+use Hobosoft\Library\Logger\Contracts\LogLevel;
+use Hobosoft\Library\Logger\LogItem;
 
 it('is created with level, message and context', function () {
     $item = LogItem::create(LogLevel::Warning, 'disk low', ['free' => 10]);

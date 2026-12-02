@@ -1,13 +1,13 @@
 <?php
 
-namespace Hobosoft\Logger\Contracts\Traits;
+namespace Hobosoft\Library\Logger\Contracts\Traits;
 
-use Hobosoft\Logger\Channel;
-use Hobosoft\Logger\Contracts\ChannelInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\ClosableInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\FlushableInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\ResettableInterface;
-use Hobosoft\Logger\Exceptions\ChannelAlreadyCreatedException;
+use Hobosoft\Library\Logger\Channel;
+use Hobosoft\Library\Logger\Contracts\ChannelInterface;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\ClosableInterface;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\FlushableInterface;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\ResettableInterface;
+use Hobosoft\Library\Logger\Exceptions\ChannelAlreadyCreatedException;
 
 trait ChannelsTrait
 {

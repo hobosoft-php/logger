@@ -1,13 +1,13 @@
 <?php
 
-use Hobosoft\Logger\CascadeBuilder;
-use Hobosoft\Logger\Exceptions\InvalidArgumentException;
-use Hobosoft\Logger\Filters\NoFilter;
-use Hobosoft\Logger\Formatters\LineFormatter;
-use Hobosoft\Logger\Handlers\PassthruHandler;
-use Hobosoft\Logger\Handlers\ProcessorHandler;
-use Hobosoft\Logger\Processors\ChannelProcessor;
-use Hobosoft\Logger\Handlers\BufferHandler;
+use Hobosoft\Library\Logger\CascadeBuilder;
+use Hobosoft\Library\Logger\Exceptions\InvalidArgumentException;
+use Hobosoft\Library\Logger\Filters\NoFilter;
+use Hobosoft\Library\Logger\Formatters\LineFormatter;
+use Hobosoft\Library\Logger\Handlers\PassthruHandler;
+use Hobosoft\Library\Logger\Handlers\ProcessorHandler;
+use Hobosoft\Library\Logger\Processors\ChannelProcessor;
+use Hobosoft\Library\Logger\Handlers\BufferHandler;
 
 it('ignores items until it imitates a handler', function () {
     $builder = new CascadeBuilder();

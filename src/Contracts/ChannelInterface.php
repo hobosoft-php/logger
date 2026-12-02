@@ -1,8 +1,8 @@
 <?php
 
-namespace Hobosoft\Logger\Contracts;
+namespace Hobosoft\Library\Logger\Contracts;
 
-use Hobosoft\Logger\Contracts\HandlerOptions\ClosableInterface;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\ClosableInterface;
 use Psr\Log\LoggerInterface as PsrLoggerInterface;
 
 interface ChannelInterface extends PsrLoggerInterface, ClosableInterface

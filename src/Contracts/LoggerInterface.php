@@ -1,6 +1,6 @@
 <?php
 
-namespace Hobosoft\Logger\Contracts;
+namespace Hobosoft\Library\Logger\Contracts;
 
 use Psr\Log\LoggerInterface as PsrLoggerInterface;
 

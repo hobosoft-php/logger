@@ -1,12 +1,12 @@
 <?php
 
 use Hobosoft\Library\Output\StreamOutput;
-use Hobosoft\Logger\CascadeBuilder;
-use Hobosoft\Logger\Contracts\LogLevel;
-use Hobosoft\Logger\Exceptions\InvalidArgumentException;
-use Hobosoft\Logger\Handlers\OutputHandler;
-use Hobosoft\Logger\Handlers\ProcessorHandler;
-use Hobosoft\Logger\Logger;
+use Hobosoft\Library\Logger\CascadeBuilder;
+use Hobosoft\Library\Logger\Contracts\LogLevel;
+use Hobosoft\Library\Logger\Exceptions\InvalidArgumentException;
+use Hobosoft\Library\Logger\Handlers\OutputHandler;
+use Hobosoft\Library\Logger\Handlers\ProcessorHandler;
+use Hobosoft\Library\Logger\Logger;
 use Psr\Log\LoggerInterface;
 
 it('is a PSR-3 logger', function () {

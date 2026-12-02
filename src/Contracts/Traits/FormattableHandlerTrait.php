@@ -1,11 +1,11 @@
 <?php
 
-namespace Hobosoft\Logger\Contracts\Traits;
+namespace Hobosoft\Library\Logger\Contracts\Traits;
 
 use Closure;
-use Hobosoft\Logger\Contracts\Handlers\FormatterInterface;
-use Hobosoft\Logger\Formatters\PassthruFormatter;
-use Hobosoft\Logger\LogItem;
+use Hobosoft\Library\Logger\Contracts\Handlers\FormatterInterface;
+use Hobosoft\Library\Logger\Formatters\PassthruFormatter;
+use Hobosoft\Library\Logger\LogItem;
 
 trait FormattableHandlerTrait
 {

@@ -1,7 +1,7 @@
 # Handlers
 
 Handlers are the steps of a cascade. Each implements
-`Hobosoft\Logger\Contracts\Handlers\HandlerInterface`:
+`Hobosoft\Library\Logger\Contracts\Handlers\HandlerInterface`:
 
 ```php
 interface HandlerInterface
@@ -11,7 +11,7 @@ interface HandlerInterface
 }
 ```
 
-Most handlers in `Hobosoft\Logger\Handlers` also implement `CascadableOutputSingleInterface`, so each
+Most handlers in `Hobosoft\Library\Logger\Handlers` also implement `CascadableOutputSingleInterface`, so each
 has one output destination. `OutputHandler`, `GroupHandler` and `PhpErrorLogHandler` are ends of
 the line; see [Output](output.md).
 
@@ -28,7 +28,7 @@ Building a chain:
 
 ```php
 use Hobosoft\Library\Output\StreamOutput;
-use Hobosoft\Logger\Handlers\OutputHandler;
+use Hobosoft\Library\Logger\Handlers\OutputHandler;
 
 $first = new ProcessorHandler('enrich', [new HostnameProcessor()]);
 $first
@@ -44,7 +44,7 @@ $logger = new Logger($first);
 Runs each item through its [processors](processors.md) and passes it on.
 
 ```php
-use Hobosoft\Logger\Handlers\ProcessorHandler;
+use Hobosoft\Library\Logger\Handlers\ProcessorHandler;
 
 new ProcessorHandler(
     string $name,
@@ -67,7 +67,7 @@ Passes an item on only if every [filter](filters.md) accepts it. Rejected items 
 return `false`.
 
 ```php
-use Hobosoft\Logger\Handlers\FilterHandler;
+use Hobosoft\Library\Logger\Handlers\FilterHandler;
 
 new FilterHandler(
     string $name,
@@ -95,7 +95,7 @@ default `PassthruFormatter` write the result unchanged, so a single `FormatterHa
 several outputs.
 
 ```php
-use Hobosoft\Logger\Handlers\FormatterHandler;
+use Hobosoft\Library\Logger\Handlers\FormatterHandler;
 
 new FormatterHandler(string $name, FormatterInterface|Closure $formatter);
 ```
@@ -103,7 +103,7 @@ new FormatterHandler(string $name, FormatterInterface|Closure $formatter);
 ```php
 use Hobosoft\Library\Output\CombinedOutput;
 use Hobosoft\Library\Output\StreamOutput;
-use Hobosoft\Logger\Handlers\OutputHandler;
+use Hobosoft\Library\Logger\Handlers\OutputHandler;
 
 $render = new FormatterHandler('render', new LineFormatter());
 $log = fopen('/tmp/app.log', 'a');
@@ -121,7 +121,7 @@ Passes every item on unchanged. It is useful as a fixed entry point whose destin
 later.
 
 ```php
-use Hobosoft\Logger\Handlers\PassthruHandler;
+use Hobosoft\Library\Logger\Handlers\PassthruHandler;
 
 $entry = new PassthruHandler('entry');
 $logger = new Logger($entry);
@@ -132,6 +132,6 @@ $entry->setOutputDestination($file);     // later, e.g. after reading configurat
 
 ## AbstractHandler
 
-`Hobosoft\Logger\Handlers\AbstractHandler` provides `handleBatch()`, which calls `handle()` for each
+`Hobosoft\Library\Logger\Handlers\AbstractHandler` provides `handleBatch()`, which calls `handle()` for each
 item. Extend it, and add `CascadeOutputSingleTrait` if your handler passes items on. See
 [Extending the library](extending.md#handlers).

@@ -1,6 +1,6 @@
 <?php
 
-use Hobosoft\Logger\Contracts\LogLevel;
+use Hobosoft\Library\Logger\Contracts\LogLevel;
 use Psr\Log\LogLevel as PsrLogLevel;
 
 dataset('psr levels', [

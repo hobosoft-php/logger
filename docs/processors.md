@@ -1,7 +1,7 @@
 # Processors
 
 A processor receives a `LogItem` and returns it, usually with extra data added to its `context`.
-Processors implement `Hobosoft\Logger\Contracts\Handlers\ProcessorInterface`:
+Processors implement `Hobosoft\Library\Logger\Contracts\Handlers\ProcessorInterface`:
 
 ```php
 interface ProcessorInterface
@@ -11,7 +11,7 @@ interface ProcessorInterface
 }
 ```
 
-Extend `Hobosoft\Logger\Processors\AbstractProcessor` and you only need to write `process()`.
+Extend `Hobosoft\Library\Logger\Processors\AbstractProcessor` and you only need to write `process()`.
 
 ## Where processors run
 
@@ -41,7 +41,7 @@ Sets `context['channel']`, overwriting any existing value. Every `Channel` uses 
 can also use it to label a whole cascade.
 
 ```php
-use Hobosoft\Logger\Processors\ChannelProcessor;
+use Hobosoft\Library\Logger\Processors\ChannelProcessor;
 
 new ChannelProcessor('worker');
 // context: ['channel' => 'worker']
@@ -52,7 +52,7 @@ new ChannelProcessor('worker');
 Sets `context['hostname']` to `gethostname()`. The value is looked up once and cached.
 
 ```php
-use Hobosoft\Logger\Processors\HostnameProcessor;
+use Hobosoft\Library\Logger\Processors\HostnameProcessor;
 
 new HostnameProcessor();
 // context: ['hostname' => 'web-01']
@@ -63,7 +63,7 @@ new HostnameProcessor();
 Sets `context['tags']` to a list of tags, which [`TagFilter`](filters.md#tagfilter) can match.
 
 ```php
-use Hobosoft\Logger\Processors\TagProcessor;
+use Hobosoft\Library\Logger\Processors\TagProcessor;
 
 $tags = new TagProcessor(['web']);
 $tags->addTags(['checkout']);   // ['web', 'checkout']
@@ -78,7 +78,7 @@ Sets `context['timestamp']` to the current time. [`LineFormatter`](formatters.md
 moves it into the `%timestamp%` placeholder.
 
 ```php
-use Hobosoft\Logger\Processors\TimestampProcessor;
+use Hobosoft\Library\Logger\Processors\TimestampProcessor;
 
 new TimestampProcessor();                       // '2026-10-18 19:47:10' (Y-m-d H:i:s)
 new TimestampProcessor(asUnixTimestamp: true);  // 1792353430
@@ -98,14 +98,14 @@ $ts->formatTimestamp(1700000000);                 // '2023-11-14 22:13:20' (in t
 ## Example: enriching every record
 
 ```php
-use Hobosoft\Logger\Formatters\LineFormatter;
-use Hobosoft\Logger\Handlers\ProcessorHandler;
-use Hobosoft\Logger\Logger;
-use Hobosoft\Logger\Processors\HostnameProcessor;
-use Hobosoft\Logger\Processors\TagProcessor;
+use Hobosoft\Library\Logger\Formatters\LineFormatter;
+use Hobosoft\Library\Logger\Handlers\ProcessorHandler;
+use Hobosoft\Library\Logger\Logger;
+use Hobosoft\Library\Logger\Processors\HostnameProcessor;
+use Hobosoft\Library\Logger\Processors\TagProcessor;
 use Hobosoft\Library\Output\StreamOutput;
-use Hobosoft\Logger\Handlers\OutputHandler;
-use Hobosoft\Logger\Processors\TimestampProcessor;
+use Hobosoft\Library\Logger\Handlers\OutputHandler;
+use Hobosoft\Library\Logger\Processors\TimestampProcessor;
 
 $enrich = new ProcessorHandler('enrich', [
     new HostnameProcessor(),

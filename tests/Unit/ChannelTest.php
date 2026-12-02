@@ -1,10 +1,10 @@
 <?php
 
-use Hobosoft\Logger\Channel;
-use Hobosoft\Logger\Contracts\LogLevel;
-use Hobosoft\Logger\Exceptions\ChannelAlreadyCreatedException;
-use Hobosoft\Logger\Logger;
-use Hobosoft\Logger\Processors\TagProcessor;
+use Hobosoft\Library\Logger\Channel;
+use Hobosoft\Library\Logger\Contracts\LogLevel;
+use Hobosoft\Library\Logger\Exceptions\ChannelAlreadyCreatedException;
+use Hobosoft\Library\Logger\Logger;
+use Hobosoft\Library\Logger\Processors\TagProcessor;
 
 beforeEach(function () {
     $this->out = new CollectingWriter();

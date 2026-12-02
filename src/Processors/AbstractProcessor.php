@@ -1,9 +1,9 @@
 <?php
 
-namespace Hobosoft\Logger\Processors;
+namespace Hobosoft\Library\Logger\Processors;
 
-use Hobosoft\Logger\Contracts\Handlers\ProcessorInterface;
-use Hobosoft\Logger\LogItem;
+use Hobosoft\Library\Logger\Contracts\Handlers\ProcessorInterface;
+use Hobosoft\Library\Logger\LogItem;
 
 abstract class AbstractProcessor implements ProcessorInterface
 {

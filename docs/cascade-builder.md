@@ -1,6 +1,6 @@
 # Cascade builder
 
-`Hobosoft\Logger\CascadeBuilder` is a handler that stands in for ("imitates") the first handler of
+`Hobosoft\Library\Logger\CascadeBuilder` is a handler that stands in for ("imitates") the first handler of
 a cascade. It also keeps a registry of the cascade's parts by name. Use it when you want:
 
 - a single object, the logger's `getWriter()`, through which you can reach and rewire the cascade after
@@ -14,8 +14,8 @@ The builder forwards `handle()` to the imitated handler. Any method the builder 
 itself is forwarded through `__call()`.
 
 ```php
-use Hobosoft\Logger\CascadeBuilder;
-use Hobosoft\Logger\Handlers\ProcessorHandler;
+use Hobosoft\Library\Logger\CascadeBuilder;
+use Hobosoft\Library\Logger\Handlers\ProcessorHandler;
 
 $builder = (new CascadeBuilder())->imitate(new ProcessorHandler('start'));
 
@@ -50,11 +50,11 @@ a new `ProcessorHandler`. A factory closure is the most convenient way to pass o
 
 ```php
 use Hobosoft\Library\Output\StreamOutput;
-use Hobosoft\Logger\CascadeBuilder;
-use Hobosoft\Logger\Formatters\LineFormatter;
-use Hobosoft\Logger\Handlers\OutputHandler;
-use Hobosoft\Logger\Logger;
-use Hobosoft\Logger\Processors\TagProcessor;
+use Hobosoft\Library\Logger\CascadeBuilder;
+use Hobosoft\Library\Logger\Formatters\LineFormatter;
+use Hobosoft\Library\Logger\Handlers\OutputHandler;
+use Hobosoft\Library\Logger\Logger;
+use Hobosoft\Library\Logger\Processors\TagProcessor;
 
 $logger = new Logger(fn(Logger $logger) => new CascadeBuilder());
 
@@ -89,7 +89,7 @@ $builder->get('missing');   // null
 ```
 
 Each part is classified as a `processor`, `formatter`, `filter` or `handler`. Any other object
-throws `Hobosoft\Logger\Exceptions\InvalidArgumentException`.
+throws `Hobosoft\Library\Logger\Exceptions\InvalidArgumentException`.
 
 Registering a part does **not** connect it to the cascade. Use `setOutputDestination()` for that.
 

@@ -7,7 +7,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-Records are delivered through `hobosoft/output` instead of the `Hobosoft\Logger\Writers` namespace.
+Records are delivered through `hobosoft/output` instead of the `Hobosoft\Library\Logger\Writers` namespace.
 This release also makes the library self-contained and loadable. Previously `Logger` required an
 uninstalled `hobosoft/config` package, and several writers extended classes that did not exist.
 
@@ -80,7 +80,7 @@ uninstalled `hobosoft/config` package, and several writers extended classes that
 
 ### Removed
 
-- **BC break:** The `Hobosoft\Logger\Writers` namespace and `Contracts\Handlers\WriterInterface`.
+- **BC break:** The `Hobosoft\Library\Logger\Writers` namespace and `Contracts\Handlers\WriterInterface`.
   Use `hobosoft/output` (`StreamOutput`, `ConsoleOutput`, `NullOutput`, `BufferedOutput`,
   `CombinedOutput`) with `OutputHandler`.
 - **BC break:** `FilterWriterWrapper` and `ProcessorWriterWrapper`. Use `FilterHandler` and

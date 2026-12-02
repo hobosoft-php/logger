@@ -2,8 +2,8 @@
 
 ## The Logger
 
-`Hobosoft\Logger\Logger` implements PSR-3's `Psr\Log\LoggerInterface` and this library's
-`Hobosoft\Logger\Contracts\LoggerInterface`, which adds channel management.
+`Hobosoft\Library\Logger\Logger` implements PSR-3's `Psr\Log\LoggerInterface` and this library's
+`Hobosoft\Library\Logger\Contracts\LoggerInterface`, which adds channel management.
 
 ```php
 public function __construct(
@@ -24,9 +24,9 @@ public function __construct(
 
 ```php
 use Hobosoft\Library\Output\StreamOutput;
-use Hobosoft\Logger\Formatters\LineFormatter;
-use Hobosoft\Logger\Handlers\OutputHandler;
-use Hobosoft\Logger\Logger;
+use Hobosoft\Library\Logger\Formatters\LineFormatter;
+use Hobosoft\Library\Logger\Handlers\OutputHandler;
+use Hobosoft\Library\Logger\Logger;
 
 // Default: write to the output buffer
 $logger = new Logger();
@@ -73,7 +73,7 @@ $logger->log(LogLevel::Alert, 'By enum');
 $logger->log(LogItem::create(LogLevel::Debug, 'A prepared item'));
 ```
 
-Any other level type throws `Hobosoft\Logger\Exceptions\InvalidArgumentException`. An unknown PSR-3
+Any other level type throws `Hobosoft\Library\Logger\Exceptions\InvalidArgumentException`. An unknown PSR-3
 name throws `UnhandledMatchError` and an unknown integer throws `ValueError`.
 
 > **Placeholders:** PSR-3 `{placeholder}` interpolation is not performed automatically, and the
@@ -136,7 +136,7 @@ $db->warning('Slow query', ['ms' => 912]);
 | `closeChannel(string $name)`  | Forgets a channel. Usually called through `Channel::close()`.                |
 
 ```php
-use Hobosoft\Logger\Exceptions\ChannelAlreadyCreatedException;
+use Hobosoft\Library\Logger\Exceptions\ChannelAlreadyCreatedException;
 
 $http = $logger->getChannel('http');   // creates it
 $same = $logger->getChannel('http');   // same instance
@@ -158,7 +158,7 @@ treat them as the `default` channel.
 Channels accept processors, which run only on that channel's records, before the logger's cascade:
 
 ```php
-use Hobosoft\Logger\Processors\TagProcessor;
+use Hobosoft\Library\Logger\Processors\TagProcessor;
 
 $db = $logger->createChannel('db');
 $db->pushProcessor(new TagProcessor(['sql']));

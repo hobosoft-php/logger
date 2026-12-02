@@ -1,15 +1,14 @@
 <?php
 
-namespace Hobosoft\Logger\Handlers;
+namespace Hobosoft\Library\Logger\Handlers;
 
-use Hobosoft\Library\Logger\OutputInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\ClosableInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\FlushableInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\FormattableInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\ResettableInterface;
-use Hobosoft\Logger\Contracts\Traits\FormattableHandlerTrait;
-use Hobosoft\Logger\LogItem;
-use Symfony\Component\Console\Output\OutputInterface;
+use Hobosoft\Library\Output\OutputInterface;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\ClosableInterface;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\FlushableInterface;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\FormattableInterface;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\ResettableInterface;
+use Hobosoft\Library\Logger\Contracts\Traits\FormattableHandlerTrait;
+use Hobosoft\Library\Logger\LogItem;
 
 /**
  * Formats each item and writes the resulting string to an output.

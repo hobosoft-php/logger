@@ -1,9 +1,9 @@
 <?php
 
-namespace Hobosoft\Logger\Formatters;
+namespace Hobosoft\Library\Logger\Formatters;
 
-use Hobosoft\Logger\Contracts\Handlers\FormatterInterface;
-use Hobosoft\Logger\LogItem;
+use Hobosoft\Library\Logger\Contracts\Handlers\FormatterInterface;
+use Hobosoft\Library\Logger\LogItem;
 
 abstract class AbstractFormatter implements FormatterInterface
 {

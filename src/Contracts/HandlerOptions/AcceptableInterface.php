@@ -1,8 +1,8 @@
 <?php
 
-namespace Hobosoft\Logger\Contracts\HandlerOptions;
+namespace Hobosoft\Library\Logger\Contracts\HandlerOptions;
 
-use Hobosoft\Logger\LogItem;
+use Hobosoft\Library\Logger\LogItem;
 
 interface AcceptableInterface
 {

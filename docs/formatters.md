@@ -1,7 +1,7 @@
 # Formatters
 
 A formatter renders an item into text by setting `$item->formatted`, then returns the item.
-Formatters implement `Hobosoft\Logger\Contracts\Handlers\FormatterInterface`:
+Formatters implement `Hobosoft\Library\Logger\Contracts\Handlers\FormatterInterface`:
 
 ```php
 interface FormatterInterface
@@ -11,7 +11,7 @@ interface FormatterInterface
 }
 ```
 
-Extend `Hobosoft\Logger\Formatters\AbstractFormatter` and you only need to write `format()`.
+Extend `Hobosoft\Library\Logger\Formatters\AbstractFormatter` and you only need to write `format()`.
 
 ## Where formatters are used
 
@@ -26,7 +26,7 @@ It also accepts a lazy `Closure`:
 
 ```php
 use Hobosoft\Library\Output\StreamOutput;
-use Hobosoft\Logger\Handlers\OutputHandler;
+use Hobosoft\Library\Logger\Handlers\OutputHandler;
 
 $handler = (new OutputHandler(new StreamOutput(STDOUT, decorated: false)))->setFormatter(new LineFormatter());
 $handler = (new OutputHandler(new StreamOutput(STDOUT, decorated: false)))->setFormatter(fn() => new LineFormatter());
@@ -34,7 +34,7 @@ $handler = (new OutputHandler(new StreamOutput(STDOUT, decorated: false)))->setF
 
 ## LineFormatter
 
-`Hobosoft\Logger\Formatters\LineFormatter` renders each item as a single line from a template.
+`Hobosoft\Library\Logger\Formatters\LineFormatter` renders each item as a single line from a template.
 
 ```php
 public function __construct(
@@ -64,9 +64,9 @@ The default template is `LineFormatter::SIMPLE_FORMAT`:
 | `%context.<key>%`  | A single context value. Used keys are removed from `%context%`; missing keys become empty.    |
 
 ```php
-use Hobosoft\Logger\Contracts\LogLevel;
-use Hobosoft\Logger\Formatters\LineFormatter;
-use Hobosoft\Logger\LogItem;
+use Hobosoft\Library\Logger\Contracts\LogLevel;
+use Hobosoft\Library\Logger\Formatters\LineFormatter;
+use Hobosoft\Library\Logger\LogItem;
 
 $formatter = new LineFormatter(format: "%message% | user=%context.user% | %context%\n");
 $item = LogItem::create(LogLevel::Info, 'Login', ['user' => 'ana', 'ip' => '10.0.0.1']);
@@ -122,7 +122,7 @@ item that was never formatted is written as its `LEVEL:  message` string, with n
 handler produced.
 
 ```php
-use Hobosoft\Logger\Formatters\PassthruFormatter;
+use Hobosoft\Library\Logger\Formatters\PassthruFormatter;
 
 new PassthruFormatter();
 ```
@@ -133,7 +133,7 @@ Writes the item's current string form followed by a newline: either the earlier 
 or `LEVEL:  message`.
 
 ```php
-use Hobosoft\Logger\Formatters\NewlineInsertingFormatter;
+use Hobosoft\Library\Logger\Formatters\NewlineInsertingFormatter;
 
 $output->setFormatter(new NewlineInsertingFormatter());
 $logger->info('Hi');

@@ -1,6 +1,6 @@
 <?php
 
-namespace Hobosoft\Logger\Contracts\HandlerOptions;
+namespace Hobosoft\Library\Logger\Contracts\HandlerOptions;
 
 interface FlushableInterface
 {

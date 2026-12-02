@@ -1,8 +1,8 @@
 <?php
 
-namespace Hobosoft\Logger\Formatters;
+namespace Hobosoft\Library\Logger\Formatters;
 
-use Hobosoft\Logger\LogItem;
+use Hobosoft\Library\Logger\LogItem;
 
 class LineFormatter extends AbstractFormatter
 {

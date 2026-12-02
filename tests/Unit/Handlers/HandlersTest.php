@@ -1,17 +1,17 @@
 <?php
 
-use Hobosoft\Logger\CascadeBuilder;
-use Hobosoft\Logger\Contracts\Handlers\ProcessorInterface;
-use Hobosoft\Logger\Contracts\LogLevel;
-use Hobosoft\Logger\Filters\LevelFilter;
-use Hobosoft\Logger\Formatters\NewlineInsertingFormatter;
-use Hobosoft\Logger\Handlers\FilterHandler;
-use Hobosoft\Logger\Handlers\FormatterHandler;
-use Hobosoft\Logger\Handlers\PassthruHandler;
-use Hobosoft\Logger\Handlers\ProcessorHandler;
-use Hobosoft\Logger\LogItem;
-use Hobosoft\Logger\Processors\ChannelProcessor;
-use Hobosoft\Logger\Processors\TagProcessor;
+use Hobosoft\Library\Logger\CascadeBuilder;
+use Hobosoft\Library\Logger\Contracts\Handlers\ProcessorInterface;
+use Hobosoft\Library\Logger\Contracts\LogLevel;
+use Hobosoft\Library\Logger\Filters\LevelFilter;
+use Hobosoft\Library\Logger\Formatters\NewlineInsertingFormatter;
+use Hobosoft\Library\Logger\Handlers\FilterHandler;
+use Hobosoft\Library\Logger\Handlers\FormatterHandler;
+use Hobosoft\Library\Logger\Handlers\PassthruHandler;
+use Hobosoft\Library\Logger\Handlers\ProcessorHandler;
+use Hobosoft\Library\Logger\LogItem;
+use Hobosoft\Library\Logger\Processors\ChannelProcessor;
+use Hobosoft\Library\Logger\Processors\TagProcessor;
 
 describe('cascade outputs', function () {
     it('falls back to the shared null handler without an output destination', function () {

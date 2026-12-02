@@ -1,7 +1,7 @@
 # Filters
 
 A filter decides whether an item continues. Filters implement
-`Hobosoft\Logger\Contracts\Handlers\FilterInterface`:
+`Hobosoft\Library\Logger\Contracts\Handlers\FilterInterface`:
 
 ```php
 interface FilterInterface
@@ -26,8 +26,8 @@ Accepts items whose level is between a minimum and a maximum, inclusive. The def
 and `Emergency`, so with no arguments it accepts everything.
 
 ```php
-use Hobosoft\Logger\Contracts\LogLevel;
-use Hobosoft\Logger\Filters\LevelFilter;
+use Hobosoft\Library\Logger\Contracts\LogLevel;
+use Hobosoft\Library\Logger\Filters\LevelFilter;
 
 new LevelFilter(LogLevel::Warning);                     // Warning and above
 new LevelFilter(maxLevel: LogLevel::Info);              // Debug and Info only
@@ -41,7 +41,7 @@ Accepts items from the listed channels. Items without a `channel` context entry 
 `default` channel.
 
 ```php
-use Hobosoft\Logger\Filters\ChannelFilter;
+use Hobosoft\Library\Logger\Filters\ChannelFilter;
 
 new ChannelFilter('db');                                 // only the db channel
 new ChannelFilter(['db', 'cache']);                      // either channel
@@ -60,7 +60,7 @@ without tags are treated as having none.
 | `TagFilter::MODE_EXCLUDE_TAGS` | it is **missing at least one** of the tags. |
 
 ```php
-use Hobosoft\Logger\Filters\TagFilter;
+use Hobosoft\Library\Logger\Filters\TagFilter;
 
 new TagFilter(['sql', 'cache']);                         // tagged sql or cache
 new TagFilter('audit', TagFilter::MODE_EXCLUDE_TAGS);    // not tagged audit
@@ -75,7 +75,7 @@ there must accept.
 Accepts everything. It is useful as a placeholder where a filter is required.
 
 ```php
-use Hobosoft\Logger\Filters\NoFilter;
+use Hobosoft\Library\Logger\Filters\NoFilter;
 
 new NoFilter();
 ```
@@ -86,14 +86,14 @@ A `FilterHandler` with several filters accepts only items that pass all of them.
 warnings and errors from the `db` channel:
 
 ```php
-use Hobosoft\Logger\Contracts\LogLevel;
-use Hobosoft\Logger\Filters\ChannelFilter;
-use Hobosoft\Logger\Filters\LevelFilter;
-use Hobosoft\Logger\Formatters\LineFormatter;
-use Hobosoft\Logger\Handlers\FilterHandler;
+use Hobosoft\Library\Logger\Contracts\LogLevel;
+use Hobosoft\Library\Logger\Filters\ChannelFilter;
+use Hobosoft\Library\Logger\Filters\LevelFilter;
+use Hobosoft\Library\Logger\Formatters\LineFormatter;
+use Hobosoft\Library\Logger\Handlers\FilterHandler;
 use Hobosoft\Library\Output\StreamOutput;
-use Hobosoft\Logger\Handlers\OutputHandler;
-use Hobosoft\Logger\Logger;
+use Hobosoft\Library\Logger\Handlers\OutputHandler;
+use Hobosoft\Library\Logger\Logger;
 
 $filter = new FilterHandler('db-problems', [
     new ChannelFilter('db'),

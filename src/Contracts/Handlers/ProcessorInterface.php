@@ -1,8 +1,8 @@
 <?php
 
-namespace Hobosoft\Logger\Contracts\Handlers;
+namespace Hobosoft\Library\Logger\Contracts\Handlers;
 
-use Hobosoft\Logger\LogItem;
+use Hobosoft\Library\Logger\LogItem;
 
 interface ProcessorInterface
 {

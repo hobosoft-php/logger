@@ -1,6 +1,6 @@
 <?php
 
-namespace Hobosoft\Logger\Exceptions;
+namespace Hobosoft\Library\Logger\Exceptions;
 
 class HandlerDestinationAlreadySetException extends \Exception
 {

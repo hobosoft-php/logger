@@ -8,7 +8,7 @@ The library needs PHP 8.4 or newer, and [`hobosoft/output`](https://github.com/h
 composer require hobosoft/logger
 ```
 
-All classes live in the `Hobosoft\Logger` namespace and are loaded by Composer's autoloader.
+All classes live in the `Hobosoft\Library\Logger` namespace and are loaded by Composer's autoloader.
 
 ## Your first log message
 
@@ -17,7 +17,7 @@ All classes live in the `Hobosoft\Logger` namespace and are loaded by Composer's
 
 require __DIR__ . '/vendor/autoload.php';
 
-use Hobosoft\Logger\Logger;
+use Hobosoft\Library\Logger\Logger;
 
 $logger = new Logger();
 
@@ -76,9 +76,9 @@ You open the stream, and you close it:
 
 ```php
 use Hobosoft\Library\Output\StreamOutput;
-use Hobosoft\Logger\Formatters\LineFormatter;
-use Hobosoft\Logger\Handlers\OutputHandler;
-use Hobosoft\Logger\Logger;
+use Hobosoft\Library\Logger\Formatters\LineFormatter;
+use Hobosoft\Library\Logger\Handlers\OutputHandler;
+use Hobosoft\Library\Logger\Logger;
 
 $log = fopen('/var/log/myapp/app.log', 'a');
 $handler = (new OutputHandler(new StreamOutput($log, decorated: false)))

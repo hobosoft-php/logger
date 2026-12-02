@@ -1,10 +1,10 @@
 <?php
 
-namespace Hobosoft\Logger\Contracts\Traits;
+namespace Hobosoft\Library\Logger\Contracts\Traits;
 
 use Closure;
-use Hobosoft\Logger\Contracts\Handlers\FilterInterface;
-use Hobosoft\Logger\LogItem;
+use Hobosoft\Library\Logger\Contracts\Handlers\FilterInterface;
+use Hobosoft\Library\Logger\LogItem;
 
 trait FilterableHandlerTrait
 {

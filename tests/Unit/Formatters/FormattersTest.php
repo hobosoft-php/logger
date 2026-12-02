@@ -1,9 +1,9 @@
 <?php
 
-use Hobosoft\Logger\Contracts\LogLevel;
-use Hobosoft\Logger\Formatters\LineFormatter;
-use Hobosoft\Logger\Formatters\NewlineInsertingFormatter;
-use Hobosoft\Logger\Formatters\PassthruFormatter;
+use Hobosoft\Library\Logger\Contracts\LogLevel;
+use Hobosoft\Library\Logger\Formatters\LineFormatter;
+use Hobosoft\Library\Logger\Formatters\NewlineInsertingFormatter;
+use Hobosoft\Library\Logger\Formatters\PassthruFormatter;
 
 describe('PassthruFormatter', function () {
     it('returns the item untouched', function () {

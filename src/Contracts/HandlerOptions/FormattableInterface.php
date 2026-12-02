@@ -1,9 +1,9 @@
 <?php
 
-namespace Hobosoft\Logger\Contracts\HandlerOptions;
+namespace Hobosoft\Library\Logger\Contracts\HandlerOptions;
 
 use Closure;
-use Hobosoft\Logger\Contracts\Handlers\FormatterInterface;
+use Hobosoft\Library\Logger\Contracts\Handlers\FormatterInterface;
 
 /**
  * Formatters should only go on the tail end of a chain of handlers.

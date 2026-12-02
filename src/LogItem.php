@@ -1,9 +1,9 @@
 <?php
 
-namespace Hobosoft\Logger;
+namespace Hobosoft\Library\Logger;
 
 use ArrayAccess;
-use Hobosoft\Logger\Contracts\LogLevel;
+use Hobosoft\Library\Logger\Contracts\LogLevel;
 
 class LogItem implements ArrayAccess
 {

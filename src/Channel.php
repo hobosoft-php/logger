@@ -1,13 +1,13 @@
 <?php
 
-namespace Hobosoft\Logger;
+namespace Hobosoft\Library\Logger;
 
-use Hobosoft\Logger\Contracts\ChannelInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\ProcessableInterface;
-use Hobosoft\Logger\Contracts\LoggerInterface;
-use Hobosoft\Logger\Contracts\LogLevel;
-use Hobosoft\Logger\Contracts\Traits\ProcessableHandlerTrait;
-use Hobosoft\Logger\Processors\ChannelProcessor;
+use Hobosoft\Library\Logger\Contracts\ChannelInterface;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\ProcessableInterface;
+use Hobosoft\Library\Logger\Contracts\LoggerInterface;
+use Hobosoft\Library\Logger\Contracts\LogLevel;
+use Hobosoft\Library\Logger\Contracts\Traits\ProcessableHandlerTrait;
+use Hobosoft\Library\Logger\Processors\ChannelProcessor;
 use Psr\Log\AbstractLogger;
 
 class Channel extends AbstractLogger implements ChannelInterface, ProcessableInterface

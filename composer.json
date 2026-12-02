@@ -7,11 +7,11 @@
     "license": "MIT",
     "repositories": [
         { "type": "path", "url": "../output", "options": { "symlink": true } },
-        { "type": "path", "url": "../string", "options": { "symlink": true } }
+        { "type": "path", "url": "../strings", "options": { "symlink": true } }
     ],
     "autoload": {
         "psr-4": {
-            "Hobosoft\\Logger\\": "src/"
+            "Hobosoft\\Library\\Logger\\": "src/"
         },
         "files": [
             "src/Resources/register-output-formatter.php"
@@ -24,8 +24,8 @@
     },
     "require": {
         "php": ">=8.4",
-        "hobosoft/output": "*",
-        "psr/log": "3.x-dev"
+        "psr/log": "3.x-dev",
+        "hobosoft/output": "*"
     },
     "require-dev": {
         "pestphp/pest": "5.x-dev"

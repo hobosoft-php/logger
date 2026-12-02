@@ -10,8 +10,8 @@ Extend `AbstractProcessor` and implement `process()`. Return the item. To change
 `level` or `message`, return a new `LogItem` instead.
 
 ```php
-use Hobosoft\Logger\LogItem;
-use Hobosoft\Logger\Processors\AbstractProcessor;
+use Hobosoft\Library\Logger\LogItem;
+use Hobosoft\Library\Logger\Processors\AbstractProcessor;
 
 final class RequestIdProcessor extends AbstractProcessor
 {
@@ -36,8 +36,8 @@ per-request state.
 PSR-3 describes `{placeholder}` interpolation from context values. This processor adds it:
 
 ```php
-use Hobosoft\Logger\LogItem;
-use Hobosoft\Logger\Processors\AbstractProcessor;
+use Hobosoft\Library\Logger\LogItem;
+use Hobosoft\Library\Logger\Processors\AbstractProcessor;
 
 final class PsrPlaceholderProcessor extends AbstractProcessor
 {
@@ -71,9 +71,9 @@ $handler->setOutputDestination(
 Implement `FilterInterface`:
 
 ```php
-use Hobosoft\Logger\Contracts\Handlers\FilterInterface;
-use Hobosoft\Logger\Contracts\LogLevel;
-use Hobosoft\Logger\LogItem;
+use Hobosoft\Library\Logger\Contracts\Handlers\FilterInterface;
+use Hobosoft\Library\Logger\Contracts\LogLevel;
+use Hobosoft\Library\Logger\LogItem;
 
 final class NotDebugFilter implements FilterInterface
 {
@@ -102,8 +102,8 @@ Extend `AbstractFormatter`, set `$item->formatted` and return the item. This one
 [JSON Lines](https://jsonlines.org/):
 
 ```php
-use Hobosoft\Logger\Formatters\AbstractFormatter;
-use Hobosoft\Logger\LogItem;
+use Hobosoft\Library\Logger\Formatters\AbstractFormatter;
+use Hobosoft\Library\Logger\LogItem;
 
 final class JsonLinesFormatter extends AbstractFormatter
 {
@@ -133,8 +133,8 @@ class and pass it in. `BufferedOutput` keeps the text so a test can read it back
 
 ```php
 use Hobosoft\Library\Output\BufferedOutput;
-use Hobosoft\Logger\Formatters\LineFormatter;
-use Hobosoft\Logger\Handlers\OutputHandler;
+use Hobosoft\Library\Logger\Formatters\LineFormatter;
+use Hobosoft\Library\Logger\Handlers\OutputHandler;
 
 $memory = new BufferedOutput(decorated: false);
 $handler = (new OutputHandler($memory))->setFormatter(new LineFormatter(format: "%level_name%: %message%\n"));
@@ -166,13 +166,13 @@ lifecycle interfaces; the trait provides `flush()`, `close()` and `reset()` meth
 call on.
 
 ```php
-use Hobosoft\Logger\Contracts\HandlerOptions\CascadableOutputSingleInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\ClosableInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\FlushableInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\ResettableInterface;
-use Hobosoft\Logger\Contracts\Traits\CascadeOutputSingleTrait;
-use Hobosoft\Logger\Handlers\AbstractHandler;
-use Hobosoft\Logger\LogItem;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\CascadableOutputSingleInterface;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\ClosableInterface;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\FlushableInterface;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\ResettableInterface;
+use Hobosoft\Library\Logger\Contracts\Traits\CascadeOutputSingleTrait;
+use Hobosoft\Library\Logger\Handlers\AbstractHandler;
+use Hobosoft\Library\Logger\LogItem;
 
 /**
  * Passes on at most one item per second for each distinct message.
@@ -209,7 +209,7 @@ override `flush()`, `close()` or `reset()`, call `forwardFlush()`, `forwardClose
 
 ## Custom loggers
 
-`Hobosoft\Logger\Contracts\LoggerInterface` is the PSR-3 interface plus channel management:
+`Hobosoft\Library\Logger\Contracts\LoggerInterface` is the PSR-3 interface plus channel management:
 `getChannel()`, `createChannel()`, `closeChannel()` and `getChannelNames()`. To reuse the channel
 handling in your own logger class, use `Contracts\Traits\ChannelsTrait`. Add `FlushAwareTrait`,
 `CloseAwareTrait` and `ResetAwareTrait` to get lifecycle methods that act on a `$writer` property

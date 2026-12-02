@@ -1,9 +1,9 @@
 <?php
 
-namespace Hobosoft\Logger\Contracts\HandlerOptions;
+namespace Hobosoft\Library\Logger\Contracts\HandlerOptions;
 
 use Closure;
-use Hobosoft\Logger\Contracts\Handlers\ProcessorInterface;
+use Hobosoft\Library\Logger\Contracts\Handlers\ProcessorInterface;
 
 interface ProcessableInterface
 {

@@ -7,9 +7,9 @@ every stream, and you close it. Directories for log files must already exist.
 
 ```php
 use Hobosoft\Library\Output\StreamOutput;
-use Hobosoft\Logger\Formatters\LineFormatter;
-use Hobosoft\Logger\Handlers\OutputHandler;
-use Hobosoft\Logger\Logger;
+use Hobosoft\Library\Logger\Formatters\LineFormatter;
+use Hobosoft\Library\Logger\Handlers\OutputHandler;
+use Hobosoft\Library\Logger\Logger;
 
 $logger = new Logger(
     (new OutputHandler(new StreamOutput(STDOUT, decorated: false)))
@@ -24,13 +24,13 @@ $logger->info('Importing', ['file' => 'users.csv']);
 
 ```php
 use Hobosoft\Library\Output\StreamOutput;
-use Hobosoft\Logger\Contracts\LogLevel;
-use Hobosoft\Logger\Filters\LevelFilter;
-use Hobosoft\Logger\Formatters\LineFormatter;
-use Hobosoft\Logger\Handlers\FilterHandler;
-use Hobosoft\Logger\Handlers\GroupHandler;
-use Hobosoft\Logger\Handlers\OutputHandler;
-use Hobosoft\Logger\Logger;
+use Hobosoft\Library\Logger\Contracts\LogLevel;
+use Hobosoft\Library\Logger\Filters\LevelFilter;
+use Hobosoft\Library\Logger\Formatters\LineFormatter;
+use Hobosoft\Library\Logger\Handlers\FilterHandler;
+use Hobosoft\Library\Logger\Handlers\GroupHandler;
+use Hobosoft\Library\Logger\Handlers\OutputHandler;
+use Hobosoft\Library\Logger\Logger;
 
 $log = fopen('/var/log/myapp/app.log', 'a');
 $errors = new FilterHandler('errors', new LevelFilter(LogLevel::Error));
@@ -56,14 +56,14 @@ Give each channel its own file and keep a combined log as well:
 
 ```php
 use Hobosoft\Library\Output\StreamOutput;
-use Hobosoft\Logger\Contracts\Handlers\FilterInterface;
-use Hobosoft\Logger\Filters\ChannelFilter;
-use Hobosoft\Logger\Filters\NoFilter;
-use Hobosoft\Logger\Formatters\LineFormatter;
-use Hobosoft\Logger\Handlers\FilterHandler;
-use Hobosoft\Logger\Handlers\GroupHandler;
-use Hobosoft\Logger\Handlers\OutputHandler;
-use Hobosoft\Logger\Logger;
+use Hobosoft\Library\Logger\Contracts\Handlers\FilterInterface;
+use Hobosoft\Library\Logger\Filters\ChannelFilter;
+use Hobosoft\Library\Logger\Filters\NoFilter;
+use Hobosoft\Library\Logger\Formatters\LineFormatter;
+use Hobosoft\Library\Logger\Handlers\FilterHandler;
+use Hobosoft\Library\Logger\Handlers\GroupHandler;
+use Hobosoft\Library\Logger\Handlers\OutputHandler;
+use Hobosoft\Library\Logger\Logger;
 
 $branch = function (string $name, FilterInterface $filter): FilterHandler {
     $stream = fopen("/var/log/myapp/{$name}.log", 'a');
@@ -95,10 +95,10 @@ when the logger is destroyed:
 
 ```php
 use Hobosoft\Library\Output\StreamOutput;
-use Hobosoft\Logger\Formatters\LineFormatter;
-use Hobosoft\Logger\Handlers\BufferHandler;
-use Hobosoft\Logger\Handlers\OutputHandler;
-use Hobosoft\Logger\Logger;
+use Hobosoft\Library\Logger\Formatters\LineFormatter;
+use Hobosoft\Library\Logger\Handlers\BufferHandler;
+use Hobosoft\Library\Logger\Handlers\OutputHandler;
+use Hobosoft\Library\Logger\Logger;
 
 $log = fopen('/var/log/myapp/app.log', 'a');
 $buffer = new BufferHandler('request', maxLines: 500);
@@ -138,11 +138,11 @@ A `BufferHandler` without a destination keeps the most recent records in memory:
 
 ```php
 use Hobosoft\Library\Output\StreamOutput;
-use Hobosoft\Logger\Formatters\LineFormatter;
-use Hobosoft\Logger\Handlers\BufferHandler;
-use Hobosoft\Logger\Handlers\GroupHandler;
-use Hobosoft\Logger\Handlers\OutputHandler;
-use Hobosoft\Logger\Logger;
+use Hobosoft\Library\Logger\Formatters\LineFormatter;
+use Hobosoft\Library\Logger\Handlers\BufferHandler;
+use Hobosoft\Library\Logger\Handlers\GroupHandler;
+use Hobosoft\Library\Logger\Handlers\OutputHandler;
+use Hobosoft\Library\Logger\Logger;
 
 $log = fopen('/var/log/myapp/app.log', 'a');
 $recent = (new BufferHandler('recent', maxLines: 20))->setFormatter(new LineFormatter());
@@ -168,7 +168,7 @@ Using the `JsonLinesFormatter` from [Extending the library](extending.md#formatt
 
 ```php
 use Hobosoft\Library\Output\StreamOutput;
-use Hobosoft\Logger\Handlers\OutputHandler;
+use Hobosoft\Library\Logger\Handlers\OutputHandler;
 
 $logger = new Logger(
     new ProcessorHandler('enrich', [new HostnameProcessor(), new TimestampProcessor(asUnixTimestamp: true)]),
@@ -185,7 +185,7 @@ $logger->info('Order placed', ['order' => 7]);
 
 ```php
 use Hobosoft\Library\Output\NullOutput;
-use Hobosoft\Logger\Logger;
+use Hobosoft\Library\Logger\Logger;
 
 $service = new InvoiceService(new Logger(new NullOutput()));
 ```
@@ -193,7 +193,7 @@ $service = new InvoiceService(new Logger(new NullOutput()));
 Or capture records to assert on them, using a `BufferHandler` with no destination:
 
 ```php
-use Hobosoft\Logger\Handlers\BufferHandler;
+use Hobosoft\Library\Logger\Handlers\BufferHandler;
 
 $captured = new BufferHandler('test');
 $service = new InvoiceService(new Logger($captured));

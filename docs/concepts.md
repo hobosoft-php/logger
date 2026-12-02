@@ -2,7 +2,7 @@
 
 ## Log items
 
-Every log call becomes a `Hobosoft\Logger\LogItem`:
+Every log call becomes a `Hobosoft\Library\Logger\LogItem`:
 
 ```php
 // Simplified outline of the class
@@ -19,8 +19,8 @@ class LogItem implements ArrayAccess
 the cascade.
 
 ```php
-use Hobosoft\Logger\Contracts\LogLevel;
-use Hobosoft\Logger\LogItem;
+use Hobosoft\Library\Logger\Contracts\LogLevel;
+use Hobosoft\Library\Logger\LogItem;
 
 $item = LogItem::create(LogLevel::Warning, 'Disk space low', ['free_mb' => 120]);
 
@@ -44,7 +44,7 @@ The logger always hands a **clone** of the item to the cascade, so your instance
 
 ## Log levels
 
-`Hobosoft\Logger\Contracts\LogLevel` is an integer-backed enum with the eight PSR-3 / RFC 5424
+`Hobosoft\Library\Logger\Contracts\LogLevel` is an integer-backed enum with the eight PSR-3 / RFC 5424
 severities:
 
 | Case        | Value | PSR-3 name  |
@@ -98,14 +98,14 @@ You connect handlers with `setOutputDestination()`, which returns the handler yo
 
 ```php
 use Hobosoft\Library\Output\StreamOutput;
-use Hobosoft\Logger\Contracts\LogLevel;
-use Hobosoft\Logger\Filters\LevelFilter;
-use Hobosoft\Logger\Formatters\LineFormatter;
-use Hobosoft\Logger\Handlers\FilterHandler;
-use Hobosoft\Logger\Handlers\OutputHandler;
-use Hobosoft\Logger\Handlers\ProcessorHandler;
-use Hobosoft\Logger\Logger;
-use Hobosoft\Logger\Processors\HostnameProcessor;
+use Hobosoft\Library\Logger\Contracts\LogLevel;
+use Hobosoft\Library\Logger\Filters\LevelFilter;
+use Hobosoft\Library\Logger\Formatters\LineFormatter;
+use Hobosoft\Library\Logger\Handlers\FilterHandler;
+use Hobosoft\Library\Logger\Handlers\OutputHandler;
+use Hobosoft\Library\Logger\Handlers\ProcessorHandler;
+use Hobosoft\Library\Logger\Logger;
+use Hobosoft\Library\Logger\Processors\HostnameProcessor;
 
 $start = new ProcessorHandler('enrich', [new HostnameProcessor()]);
 $start

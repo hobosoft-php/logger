@@ -1,26 +1,26 @@
 <?php
 
-namespace Hobosoft\Logger;
+namespace Hobosoft\Library\Logger;
 
 use Closure;
 use Hobosoft\Library\Output\OutputInterface;
 use Hobosoft\Library\Output\StreamOutput;
-use Hobosoft\Logger\Contracts\HandlerOptions\ClosableInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\FlushableInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\ProcessableInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\ResettableInterface;
-use Hobosoft\Logger\Contracts\Handlers\HandlerInterface;
-use Hobosoft\Logger\Contracts\LoggerInterface;
-use Hobosoft\Logger\Contracts\LogLevel;
-use Hobosoft\Logger\Contracts\Traits\ChannelsTrait;
-use Hobosoft\Logger\Contracts\Traits\CloseAwareTrait;
-use Hobosoft\Logger\Contracts\Traits\FlushAwareTrait;
-use Hobosoft\Logger\Contracts\Traits\ResetAwareTrait;
-use Hobosoft\Logger\Exceptions\InvalidArgumentException;
-use Hobosoft\Logger\Formatters\LineFormatter;
-use Hobosoft\Logger\Handlers\OutputHandler;
-use Hobosoft\Logger\Handlers\ProcessorHandler;
-use Hobosoft\Logger\Processors\TimestampProcessor;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\ClosableInterface;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\FlushableInterface;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\ProcessableInterface;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\ResettableInterface;
+use Hobosoft\Library\Logger\Contracts\Handlers\HandlerInterface;
+use Hobosoft\Library\Logger\Contracts\LoggerInterface;
+use Hobosoft\Library\Logger\Contracts\LogLevel;
+use Hobosoft\Library\Logger\Contracts\Traits\ChannelsTrait;
+use Hobosoft\Library\Logger\Contracts\Traits\CloseAwareTrait;
+use Hobosoft\Library\Logger\Contracts\Traits\FlushAwareTrait;
+use Hobosoft\Library\Logger\Contracts\Traits\ResetAwareTrait;
+use Hobosoft\Library\Logger\Exceptions\InvalidArgumentException;
+use Hobosoft\Library\Logger\Formatters\LineFormatter;
+use Hobosoft\Library\Logger\Handlers\OutputHandler;
+use Hobosoft\Library\Logger\Handlers\ProcessorHandler;
+use Hobosoft\Library\Logger\Processors\TimestampProcessor;
 use Psr\Log\AbstractLogger as PsrAbstractLogger;
 use Psr\Log\LoggerInterface as PsrLoggerInterface;
 

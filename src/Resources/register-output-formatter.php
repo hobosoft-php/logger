@@ -1,7 +1,7 @@
 <?php
 
 use Hobosoft\Library\Output\OutputFormatterFactory;
-use Hobosoft\Logger\Output\PlainOutputFormatter;
+use Hobosoft\Library\Logger\Output\PlainOutputFormatter;
 
 /*
  * The console component registers its own formatter from its autoload files. Register a plain one

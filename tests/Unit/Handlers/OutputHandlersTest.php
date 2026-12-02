@@ -3,17 +3,17 @@
 use Hobosoft\Library\Output\CombinedOutput;
 use Hobosoft\Library\Output\NullOutput;
 use Hobosoft\Library\Output\StreamOutput;
-use Hobosoft\Logger\Contracts\LogLevel;
-use Hobosoft\Logger\Filters\LevelFilter;
-use Hobosoft\Logger\Formatters\LineFormatter;
-use Hobosoft\Logger\Formatters\NewlineInsertingFormatter;
-use Hobosoft\Logger\Handlers\AbstractHandler;
-use Hobosoft\Logger\Handlers\BufferHandler;
-use Hobosoft\Logger\Handlers\FilterHandler;
-use Hobosoft\Logger\Handlers\GroupHandler;
-use Hobosoft\Logger\Handlers\OutputHandler;
-use Hobosoft\Logger\Handlers\PhpErrorLogHandler;
-use Hobosoft\Logger\LogItem;
+use Hobosoft\Library\Logger\Contracts\LogLevel;
+use Hobosoft\Library\Logger\Filters\LevelFilter;
+use Hobosoft\Library\Logger\Formatters\LineFormatter;
+use Hobosoft\Library\Logger\Formatters\NewlineInsertingFormatter;
+use Hobosoft\Library\Logger\Handlers\AbstractHandler;
+use Hobosoft\Library\Logger\Handlers\BufferHandler;
+use Hobosoft\Library\Logger\Handlers\FilterHandler;
+use Hobosoft\Library\Logger\Handlers\GroupHandler;
+use Hobosoft\Library\Logger\Handlers\OutputHandler;
+use Hobosoft\Library\Logger\Handlers\PhpErrorLogHandler;
+use Hobosoft\Library\Logger\LogItem;
 
 describe('OutputHandler', function () {
     it('writes formatted items to php://output', function () {

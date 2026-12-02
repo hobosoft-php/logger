@@ -1,17 +1,17 @@
 <?php
 
-namespace Hobosoft\Logger\Handlers;
+namespace Hobosoft\Library\Logger\Handlers;
 
 use Closure;
-use Hobosoft\Logger\Contracts\HandlerOptions\CascadableOutputSingleInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\ClosableInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\FlushableInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\ProcessableInterface;
-use Hobosoft\Logger\Contracts\HandlerOptions\ResettableInterface;
-use Hobosoft\Logger\Contracts\Handlers\ProcessorInterface;
-use Hobosoft\Logger\Contracts\Traits\CascadeOutputSingleTrait;
-use Hobosoft\Logger\Contracts\Traits\ProcessableHandlerTrait;
-use Hobosoft\Logger\LogItem;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\CascadableOutputSingleInterface;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\ClosableInterface;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\FlushableInterface;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\ProcessableInterface;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\ResettableInterface;
+use Hobosoft\Library\Logger\Contracts\Handlers\ProcessorInterface;
+use Hobosoft\Library\Logger\Contracts\Traits\CascadeOutputSingleTrait;
+use Hobosoft\Library\Logger\Contracts\Traits\ProcessableHandlerTrait;
+use Hobosoft\Library\Logger\LogItem;
 
 /**
  * Runs each item through its processors and forwards it to its output destination.

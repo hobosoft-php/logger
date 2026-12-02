@@ -1,9 +1,9 @@
 <?php
 
-namespace Hobosoft\Logger\Contracts\Handlers;
+namespace Hobosoft\Library\Logger\Contracts\Handlers;
 
-use Hobosoft\Logger\Contracts\HandlerOptions\AcceptableInterface;
-use Hobosoft\Logger\LogItem;
+use Hobosoft\Library\Logger\Contracts\HandlerOptions\AcceptableInterface;
+use Hobosoft\Library\Logger\LogItem;
 
 interface FilterInterface extends AcceptableInterface
 {
