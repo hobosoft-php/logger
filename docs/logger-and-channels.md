@@ -7,33 +7,40 @@
 
 ```php
 public function __construct(
-    HandlerInterface|Closure|null $writer = null,
+    HandlerInterface|OutputInterface|Closure|null $writer = null,
     bool $showTimestamps = false,
 )
 ```
 
 ### The `$writer` argument
 
-| Value              | Result                                                                                                       |
-|--------------------|--------------------------------------------------------------------------------------------------------------|
-| `null` (default)   | A `ProcessorHandler` that sends records to a `PrintWriter` with a `LineFormatter`.                           |
-| A handler/writer   | Used as the start of the cascade.                                                                            |
-| A `Closure`        | Called with the `Logger` instance; must return a `HandlerInterface`, otherwise `InvalidArgumentException`.   |
+| Value              | Result                                                                                                                          |
+|--------------------|---------------------------------------------------------------------------------------------------------------------------------|
+| `null` (default)   | A `ProcessorHandler` whose destination is an `OutputHandler` on `php://output`, with a `LineFormatter`.                         |
+| A handler          | Used as the start of the cascade.                                                                                               |
+| An `OutputInterface` | Wrapped in an `OutputHandler` with a `LineFormatter`.                                                                         |
+| A `Closure`        | Called with the `Logger` instance. Must return a handler or an `OutputInterface`, otherwise `InvalidArgumentException`.        |
 | A `CascadeBuilder` | If it is not already imitating a handler, it is set up to imitate a new `ProcessorHandler`. See [Cascade builder](cascade-builder.md). |
 
 ```php
+use Hobosoft\Library\Output\StreamOutput;
 use Hobosoft\Logger\Formatters\LineFormatter;
+use Hobosoft\Logger\Handlers\OutputHandler;
 use Hobosoft\Logger\Logger;
-use Hobosoft\Logger\Writers\StdoutWriter;
 
-// Default: print to the output buffer
+// Default: write to the output buffer
 $logger = new Logger();
 
-// A specific writer
-$logger = new Logger((new StdoutWriter())->setFormatter(new LineFormatter()));
+// Standard output. Passing the output installs a LineFormatter.
+$logger = new Logger(new StreamOutput(STDOUT, decorated: false));
+
+// Choose the formatter yourself
+$logger = new Logger(
+    (new OutputHandler(new StreamOutput(STDOUT, decorated: false)))->setFormatter(new LineFormatter())
+);
 
 // A factory, handy when the cascade needs the logger itself
-$logger = new Logger(fn(Logger $logger) => (new StdoutWriter())->setFormatter(new LineFormatter()));
+$logger = new Logger(fn(Logger $logger) => new StreamOutput(STDOUT, decorated: false));
 ```
 
 ### The `$showTimestamps` argument
@@ -41,9 +48,9 @@ $logger = new Logger(fn(Logger $logger) => (new StdoutWriter())->setFormatter(ne
 When `true`, a [`TimestampProcessor`](processors.md#timestampprocessor) adds a `timestamp` to
 every record's context:
 
-- If the writer accepts processors (`ProcessorHandler`, `ProcessorWriterWrapper`, or a
-  `CascadeBuilder` imitating one), the processor is pushed onto it.
-- Otherwise the writer is wrapped in a new `ProcessorHandler`, and `getWriter()` returns that
+- If the handler accepts processors (`ProcessorHandler`, or a `CascadeBuilder` imitating one), the
+  processor is pushed onto it.
+- Otherwise the handler is wrapped in a new `ProcessorHandler`, and `getWriter()` returns that
   wrapper.
 
 ### Logging

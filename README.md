@@ -1,10 +1,10 @@
 # Hobosoft Logger
 
-A small, composable [PSR-3](https://www.php-fig.org/psr/psr-3/) logging library for PHP 8.3+.
+A small, composable [PSR-3](https://www.php-fig.org/psr/psr-3/) logging library for PHP 8.4+.
 
 Log records travel through a **cascade**: a chain of handlers that process, filter and format each
-record before a **writer** sends it somewhere. You can split the cascade into **channels** for
-different parts of your application.
+record before an [output](docs/output.md) sends it somewhere. You can split the cascade into
+**channels** for different parts of your application.
 
 ```php
 use Hobosoft\Logger\Logger;
@@ -27,16 +27,19 @@ $logger->createChannel('db')->error('Query failed', ['sql' => 'SELECT 1']);
 - A PSR-3 `LoggerInterface`, so it works anywhere a PSR logger is accepted.
 - Named channels that tag every record and can carry their own processors.
 - Processors that enrich records: timestamps, hostname, channel, tags, or your own.
-- Filters by level range, channel or tag, usable as cascade steps or around a single writer.
+- Filters by level range, channel or tag, usable as cascade steps or on one branch of a group.
 - Formatters: a configurable `LineFormatter` (with JSON-encoded context and exception
   normalization), plus passthru and newline formatters.
-- Writers for stdout, `print`, files, any PHP stream, `error_log()`, in-memory buffers and groups.
+- Delivery through [`hobosoft/output`](https://github.com/hobosoft/output): stdout, the output
+  buffer, files, any PHP stream, null, or the same text to several outputs. `error_log()`,
+  in-memory record buffers and per-branch fan-out stay in this library.
 - `flush()`, `close()` and `reset()` propagate through the whole cascade.
 
 ## Requirements
 
-- PHP 8.3 or newer
+- PHP 8.4 or newer
 - [`psr/log`](https://github.com/php-fig/log) 3.x
+- [`hobosoft/output`](https://github.com/hobosoft/output)
 
 ## Installation
 
@@ -49,27 +52,30 @@ composer require hobosoft/logger
 Send everything to a file with timestamps, and print only errors to stdout:
 
 ```php
+use Hobosoft\Library\Output\StreamOutput;
 use Hobosoft\Logger\Contracts\LogLevel;
 use Hobosoft\Logger\Filters\LevelFilter;
 use Hobosoft\Logger\Formatters\LineFormatter;
+use Hobosoft\Logger\Handlers\FilterHandler;
+use Hobosoft\Logger\Handlers\GroupHandler;
+use Hobosoft\Logger\Handlers\OutputHandler;
 use Hobosoft\Logger\Logger;
-use Hobosoft\Logger\Writers\FileWriter;
-use Hobosoft\Logger\Writers\FilterWriterWrapper;
-use Hobosoft\Logger\Writers\GroupWriter;
-use Hobosoft\Logger\Writers\StdoutWriter;
+
+$stdout = (new OutputHandler(new StreamOutput(STDOUT, decorated: false)))
+    ->setFormatter(new LineFormatter());
+$errors = new FilterHandler('errors', new LevelFilter(LogLevel::Error));
+$errors->setOutputDestination($stdout);
 
 $logger = new Logger(
-    new GroupWriter([
-        (new FileWriter('app', __DIR__ . '/var/log/app.log'))->setFormatter(new LineFormatter()),
-        new FilterWriterWrapper(
-            (new StdoutWriter())->setFormatter(new LineFormatter()),
-            new LevelFilter(LogLevel::Error),
-        ),
+    new GroupHandler([
+        (new OutputHandler(new StreamOutput(fopen(__DIR__ . '/var/log/app.log', 'a'), decorated: false)))
+            ->setFormatter(new LineFormatter()),
+        $errors,
     ]),
     showTimestamps: true,
 );
 
-// The var/log directory must already exist; writers do not create directories.
+// The var/log directory must already exist. You open the file, and you close it.
 $logger->info('Application started');             // file only
 $logger->error('Payment failed', ['order' => 7]);  // file and stdout
 ```
@@ -85,7 +91,7 @@ Full documentation with examples is in [`docs/`](docs/README.md):
 - [Filters](docs/filters.md)
 - [Formatters](docs/formatters.md)
 - [Handlers](docs/handlers.md)
-- [Writers](docs/writers.md)
+- [Output](docs/output.md)
 - [Cascade builder](docs/cascade-builder.md)
 - [Extending the library](docs/extending.md)
 - [Recipes](docs/recipes.md)

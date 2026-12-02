@@ -31,8 +31,8 @@ $item->toArray();
 $item['message'];     // ArrayAccess to the properties: "Disk space low"
 ```
 
-Writers turn an item into text by casting it to a string. That gives the formatter's output, or the
-`LEVEL:  message` fallback if nothing formatted it.
+`OutputHandler` turns an item into text by casting it to a string. That gives the formatter's
+output, or the `LEVEL:  message` fallback if nothing formatted it.
 
 You can log a `LogItem` directly, which is how channels pass records to their logger:
 
@@ -90,36 +90,41 @@ A logger owns one **handler**, the start of a cascade. Each handler does one job
 the item on to its **output destination**, the next handler:
 
 ```text
-Logger ──▶ ProcessorHandler ──▶ FilterHandler ──▶ FormatterHandler ──▶ FileWriter
-           (add timestamp)      (errors only)     (render line)        (write to disk)
+Logger ──▶ ProcessorHandler ──▶ FilterHandler ──▶ FormatterHandler ──▶ OutputHandler
+           (add timestamp)      (errors only)     (render line)        (write the string)
 ```
 
 You connect handlers with `setOutputDestination()`, which returns the handler you passed in:
 
 ```php
+use Hobosoft\Library\Output\StreamOutput;
 use Hobosoft\Logger\Contracts\LogLevel;
 use Hobosoft\Logger\Filters\LevelFilter;
 use Hobosoft\Logger\Formatters\LineFormatter;
 use Hobosoft\Logger\Handlers\FilterHandler;
+use Hobosoft\Logger\Handlers\OutputHandler;
 use Hobosoft\Logger\Handlers\ProcessorHandler;
 use Hobosoft\Logger\Logger;
 use Hobosoft\Logger\Processors\HostnameProcessor;
-use Hobosoft\Logger\Writers\PrintWriter;
 
 $start = new ProcessorHandler('enrich', [new HostnameProcessor()]);
 $start
     ->setOutputDestination(new FilterHandler('errors', new LevelFilter(LogLevel::Error)))
-    ->setOutputDestination((new PrintWriter())->setFormatter(new LineFormatter()));
+    ->setOutputDestination(
+        (new OutputHandler(new StreamOutput(fopen('php://output', 'w'), decorated: false)))
+            ->setFormatter(new LineFormatter())
+    );
 
 $logger = new Logger($start);
 ```
 
-Two kinds of objects make up a cascade:
+Handlers do the work of a cascade:
 
 - **[Handlers](handlers.md)** transform or gate items and pass them along: `ProcessorHandler`,
   `FilterHandler`, `FormatterHandler` and `PassthruHandler`.
-- **[Writers](writers.md)** are the end of the line and deliver items somewhere: `FileWriter`,
-  `StdoutWriter`, `BufferWriter` and the rest. Every writer has a formatter.
+- **[Output](output.md)** is the end of the line. `OutputHandler` writes the formatted string to an
+  `OutputInterface`. `BufferHandler` and `GroupHandler` stay in the cascade when one branch needs
+  different treatment from another.
 
 Handlers delegate to helper objects:
 
@@ -127,25 +132,25 @@ Handlers delegate to helper objects:
 - **[Filters](filters.md)** accept or reject an item.
 - **[Formatters](formatters.md)** render an item into its `formatted` string.
 
-A handler with no output destination passes items to a shared `NullWriter`, which discards them.
+A handler with no output destination reports a shared discarding handler
+(`CascadeBuilder::getNullHandler()`), which writes to a `NullOutput`.
 
 ### Return values
 
-`HandlerInterface::handle()` returns `true` if the item was handled. A `FilterHandler` or
-`FilterWriterWrapper` returns `false` for items it rejects, and an unconnected handler returns
-`false`. `handleBatch(array $items)` handles several items at once; `BufferWriter` uses it to pass
-on its buffer.
+`HandlerInterface::handle()` returns `true` if the item was handled. A `FilterHandler` returns
+`false` for items it rejects, and an unconnected handler returns `false`. `handleBatch(array
+$items)` handles several items at once; `BufferHandler` uses it to pass on its buffer.
 
 ## Lifecycle: flush, close and reset
 
-Handlers and writers can hold resources or buffered items, so the cascade supports three lifecycle
-operations. Calling one on the logger passes it down the whole cascade and to every channel:
+Handlers can hold buffered items, so the cascade supports three lifecycle operations. Calling one
+on the logger passes it down the whole cascade and to every channel:
 
-| Method    | Interface             | Meaning                                                             |
-|-----------|-----------------------|---------------------------------------------------------------------|
-| `flush()` | `FlushableInterface`  | Write out anything buffered (e.g. `BufferWriter`, stream buffers).  |
-| `close()` | `ClosableInterface`   | Flush and release resources (e.g. close files). Safe to call twice. |
-| `reset()` | `ResettableInterface` | Return to a clean state between jobs or requests.                   |
+| Method    | Interface             | Meaning                                                                                  |
+|-----------|-----------------------|------------------------------------------------------------------------------------------|
+| `flush()` | `FlushableInterface`  | Write out anything buffered (for example a `BufferHandler`).                             |
+| `close()` | `ClosableInterface`   | Flush and release resources the handler owns. Safe to call twice. Streams stay open.    |
+| `reset()` | `ResettableInterface` | Return to a clean state between jobs or requests.                                        |
 
 ```php
 $logger->flush();   // e.g. after a batch of work
@@ -167,5 +172,5 @@ keeps setup cheap for parts of the cascade that are rarely used:
 
 ```php
 $handler = new ProcessorHandler('enrich', fn() => new HostnameProcessor());
-$writer->setFormatter(fn() => new LineFormatter(maxLevelNameLength: 4));
+$output->setFormatter(fn() => new LineFormatter(maxLevelNameLength: 4));
 ```

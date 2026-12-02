@@ -34,11 +34,11 @@ trait CascadeOutputSingleTrait
     }
 
     /**
-     * Returns the next handler in the cascade, or a shared NullWriter if none has been set.
+     * Returns the next handler in the cascade, or a shared discarding handler if none has been set.
      */
     public function getOutputDestination(): HandlerInterface
     {
-        return $this->outputDestination ?? CascadeBuilder::getNullWriter();
+        return $this->outputDestination ?? CascadeBuilder::getNullHandler();
     }
 
     public function setOutputDestination(HandlerInterface $handler): HandlerInterface

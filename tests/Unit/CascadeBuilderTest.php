@@ -7,7 +7,7 @@ use Hobosoft\Logger\Formatters\LineFormatter;
 use Hobosoft\Logger\Handlers\PassthruHandler;
 use Hobosoft\Logger\Handlers\ProcessorHandler;
 use Hobosoft\Logger\Processors\ChannelProcessor;
-use Hobosoft\Logger\Writers\BufferWriter;
+use Hobosoft\Logger\Handlers\BufferHandler;
 
 it('ignores items until it imitates a handler', function () {
     $builder = new CascadeBuilder();
@@ -61,11 +61,11 @@ it('propagates lifecycle calls to the imitated handler', function () {
 
 it('registers named cascade parts', function () {
     $builder = new CascadeBuilder();
-    $buffer = $builder->add('buffer', BufferWriter::class);
+    $buffer = $builder->add('buffer', BufferHandler::class);
     $builder->add('line', new LineFormatter());
     $builder->add('all', new NoFilter());
 
-    expect($buffer)->toBeInstanceOf(BufferWriter::class)
+    expect($buffer)->toBeInstanceOf(BufferHandler::class)
         ->and($buffer->getName())->toBe('buffer')
         ->and($builder->get('buffer'))->toBe($buffer)
         ->and($builder->get('line'))->toBeInstanceOf(LineFormatter::class)

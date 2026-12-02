@@ -1,7 +1,14 @@
 <?php
 
-namespace Hobosoft\Logger\Writers;
+namespace Hobosoft\Logger\Handlers;
 
+use Hobosoft\Logger\Contracts\HandlerOptions\CascadableOutputSingleInterface;
+use Hobosoft\Logger\Contracts\HandlerOptions\ClosableInterface;
+use Hobosoft\Logger\Contracts\HandlerOptions\FlushableInterface;
+use Hobosoft\Logger\Contracts\HandlerOptions\FormattableInterface;
+use Hobosoft\Logger\Contracts\HandlerOptions\ResettableInterface;
+use Hobosoft\Logger\Contracts\Traits\CascadeOutputSingleTrait;
+use Hobosoft\Logger\Contracts\Traits\FormattableHandlerTrait;
 use Hobosoft\Logger\LogItem;
 
 /**
@@ -9,8 +16,11 @@ use Hobosoft\Logger\LogItem;
  * flushed, or once $maxLines items have been collected.  Without an output destination it keeps
  * the most recent $maxLines items, which can be read back with getItems().
  */
-class BufferWriter extends AbstractWriter
+class BufferHandler extends AbstractHandler implements CascadableOutputSingleInterface, FlushableInterface, ClosableInterface, ResettableInterface, FormattableInterface
 {
+    use FormattableHandlerTrait;
+    use CascadeOutputSingleTrait;
+
     /** @var array<LogItem> */
     protected array $items = [];
 

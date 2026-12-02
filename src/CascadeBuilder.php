@@ -3,6 +3,7 @@
 namespace Hobosoft\Logger;
 
 use BadMethodCallException;
+use Hobosoft\Library\Output\NullOutput;
 use Hobosoft\Logger\Contracts\HandlerOptions\CascadableOutputSingleInterface;
 use Hobosoft\Logger\Contracts\HandlerOptions\ClosableInterface;
 use Hobosoft\Logger\Contracts\HandlerOptions\FlushableInterface;
@@ -11,10 +12,9 @@ use Hobosoft\Logger\Contracts\Handlers\FilterInterface;
 use Hobosoft\Logger\Contracts\Handlers\FormatterInterface;
 use Hobosoft\Logger\Contracts\Handlers\HandlerInterface;
 use Hobosoft\Logger\Contracts\Handlers\ProcessorInterface;
-use Hobosoft\Logger\Contracts\Handlers\WriterInterface;
 use Hobosoft\Logger\Exceptions\InvalidArgumentException;
 use Hobosoft\Logger\Handlers\AbstractHandler;
-use Hobosoft\Logger\Writers\NullWriter;
+use Hobosoft\Logger\Handlers\OutputHandler;
 
 /**
  * Stands in for ("imitates") the handler at the start of a cascade, forwarding handle() and any
@@ -24,15 +24,18 @@ class CascadeBuilder extends AbstractHandler implements HandlerInterface, Flusha
 {
     const string IMITATE_HANDLER_NAME = 'imitation_target';
 
-    private static ?NullWriter $nullWriter = null;
+    private static ?OutputHandler $nullHandler = null;
     private ?HandlerInterface $imitateHandler = null;
 
     /** @var array<string, array{name: string, type: string, instance: object}> */
     protected array $handlers = [];
 
-    public static function getNullWriter(): NullWriter
+    /**
+     * The shared handler unconnected cascade steps report as their destination. It discards every item.
+     */
+    public static function getNullHandler(): OutputHandler
     {
-        return self::$nullWriter ??= new NullWriter();
+        return self::$nullHandler ??= new OutputHandler(new NullOutput());
     }
 
     public function handle(LogItem $item): bool
@@ -94,7 +97,7 @@ class CascadeBuilder extends AbstractHandler implements HandlerInterface, Flusha
     /**
      * Registers a cascade part under a name, instantiating it with that name if a class name is given.
      *
-     * @return HandlerInterface|WriterInterface|FormatterInterface|ProcessorInterface|FilterInterface
+     * @return HandlerInterface|FormatterInterface|ProcessorInterface|FilterInterface
      */
     public function add(string $name, object|string $obj): object
     {
@@ -103,7 +106,6 @@ class CascadeBuilder extends AbstractHandler implements HandlerInterface, Flusha
             $obj instanceof ProcessorInterface => 'processor',
             $obj instanceof FormatterInterface => 'formatter',
             $obj instanceof FilterInterface => 'filter',
-            $obj instanceof WriterInterface => 'writer',
             $obj instanceof HandlerInterface => 'handler',
             default => throw new InvalidArgumentException('Invalid class type passed to ' . __METHOD__ . ': ' . get_class($obj)),
         };

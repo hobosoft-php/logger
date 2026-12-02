@@ -1,6 +1,6 @@
 <?php
 
-namespace Hobosoft\Logger\Writers;
+namespace Hobosoft\Logger\Handlers;
 
 use Hobosoft\Logger\Contracts\HandlerOptions\ClosableInterface;
 use Hobosoft\Logger\Contracts\HandlerOptions\FlushableInterface;
@@ -9,15 +9,15 @@ use Hobosoft\Logger\Contracts\Handlers\HandlerInterface;
 use Hobosoft\Logger\LogItem;
 
 /**
- * Passes every item to each of a group of handlers.
+ * Passes a clone of every item to each handler in a group.
  */
-class GroupWriter extends AbstractWriter
+class GroupHandler extends AbstractHandler implements FlushableInterface, ClosableInterface, ResettableInterface
 {
     /**
-     * @param array<HandlerInterface> $writers
+     * @param array<HandlerInterface> $handlers
      */
     public function __construct(
-        protected array $writers = [],
+        protected array $handlers = [],
     ) {
     }
 
@@ -27,8 +27,8 @@ class GroupWriter extends AbstractWriter
     public function handle(LogItem $item): bool
     {
         $ret = false;
-        foreach ($this->writers as $writer) {
-            if ($writer->handle(clone $item) === true) {
+        foreach ($this->handlers as $handler) {
+            if ($handler->handle(clone $item) === true) {
                 $ret = true;
             }
         }
@@ -37,27 +37,27 @@ class GroupWriter extends AbstractWriter
 
     public function close(): void
     {
-        foreach ($this->writers as $writer) {
-            if ($writer instanceof ClosableInterface) {
-                $writer->close();
+        foreach ($this->handlers as $handler) {
+            if ($handler instanceof ClosableInterface) {
+                $handler->close();
             }
         }
     }
 
     public function reset(): void
     {
-        foreach ($this->writers as $writer) {
-            if ($writer instanceof ResettableInterface) {
-                $writer->reset();
+        foreach ($this->handlers as $handler) {
+            if ($handler instanceof ResettableInterface) {
+                $handler->reset();
             }
         }
     }
 
     public function flush(): void
     {
-        foreach ($this->writers as $writer) {
-            if ($writer instanceof FlushableInterface) {
-                $writer->flush();
+        foreach ($this->handlers as $handler) {
+            if ($handler instanceof FlushableInterface) {
+                $handler->flush();
             }
         }
     }

@@ -1,16 +1,20 @@
 <?php
 
-namespace Hobosoft\Logger\Writers;
+namespace Hobosoft\Logger\Handlers;
 
+use Hobosoft\Logger\Contracts\HandlerOptions\FormattableInterface;
 use Hobosoft\Logger\Contracts\Handlers\FormatterInterface;
+use Hobosoft\Logger\Contracts\Traits\FormattableHandlerTrait;
 use Hobosoft\Logger\Formatters\LineFormatter;
 use Hobosoft\Logger\LogItem;
 
 /**
  * Writes each formatted item with error_log().
  */
-class PhpErrorLogWriter extends AbstractWriter
+class PhpErrorLogHandler extends AbstractHandler implements FormattableInterface
 {
+    use FormattableHandlerTrait;
+
     public const int OPERATING_SYSTEM = 0;
     public const int SAPI = 4;
 

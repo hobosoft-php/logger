@@ -3,7 +3,7 @@
 `Hobosoft\Logger\CascadeBuilder` is a handler that stands in for ("imitates") the first handler of
 a cascade. It also keeps a registry of the cascade's parts by name. Use it when you want:
 
-- a single object, the logger's writer, through which you can reach and rewire the cascade after
+- a single object, the logger's `getWriter()`, through which you can reach and rewire the cascade after
   the logger is created;
 - to look up parts of the cascade by name, for example when building it from configuration;
 - to find the end of a cascade.
@@ -49,11 +49,12 @@ When the `Logger` receives a `CascadeBuilder` that is not imitating anything yet
 a new `ProcessorHandler`. A factory closure is the most convenient way to pass one:
 
 ```php
+use Hobosoft\Library\Output\StreamOutput;
 use Hobosoft\Logger\CascadeBuilder;
 use Hobosoft\Logger\Formatters\LineFormatter;
+use Hobosoft\Logger\Handlers\OutputHandler;
 use Hobosoft\Logger\Logger;
 use Hobosoft\Logger\Processors\TagProcessor;
-use Hobosoft\Logger\Writers\PrintWriter;
 
 $logger = new Logger(fn(Logger $logger) => new CascadeBuilder());
 
@@ -61,7 +62,7 @@ $logger = new Logger(fn(Logger $logger) => new CascadeBuilder());
 $builder = $logger->getWriter();
 $builder->pushProcessor(new TagProcessor(['cli']));
 $builder->setOutputDestination(
-    $builder->add('printer', (new PrintWriter())->setFormatter(new LineFormatter()))
+    $builder->add('printer', (new OutputHandler(new StreamOutput(fopen('php://output', 'w'), decorated: false)))->setFormatter(new LineFormatter()))
 );
 
 $logger->info('via builder');
@@ -74,20 +75,21 @@ $logger->info('via builder');
 ## The registry
 
 `add(string $name, object|string $part)` registers a cascade part under a name and returns it. A
-class name is instantiated with `$name` as its only constructor argument, which suits writers and
-handlers whose first parameter is a name, such as `BufferWriter` and `ProcessorHandler`.
+class name is instantiated with `$name` as its only constructor argument, which suits handlers
+whose first parameter is a name, such as `BufferHandler` and `ProcessorHandler`. `OutputHandler`
+needs an `OutputInterface`, so pass an instance rather than a class name.
 
 ```php
-$buffer = $builder->add('buffer', BufferWriter::class);   // new BufferWriter('buffer')
+$buffer = $builder->add('buffer', BufferHandler::class);   // new BufferHandler('buffer')
 $builder->add('line', new LineFormatter());
 $builder->add('errors', new LevelFilter(LogLevel::Error));
 
-$builder->get('buffer');    // the BufferWriter
+$builder->get('buffer');    // the BufferHandler
 $builder->get('missing');   // null
 ```
 
-Each part is classified as a `processor`, `formatter`, `filter`, `writer` or `handler`. Any other
-object throws `Hobosoft\Logger\Exceptions\InvalidArgumentException`.
+Each part is classified as a `processor`, `formatter`, `filter` or `handler`. Any other object
+throws `Hobosoft\Logger\Exceptions\InvalidArgumentException`.
 
 Registering a part does **not** connect it to the cascade. Use `setOutputDestination()` for that.
 
@@ -97,10 +99,10 @@ Registering a part does **not** connect it to the cascade. Use `setOutputDestina
 handler, or `null` if the builder is not imitating anything. This is handy for appending a step:
 
 ```php
-$builder->getCascadeEnd()->setOutputDestination(new BufferWriter('late-addition'));
+$builder->getCascadeEnd()->setOutputDestination(new BufferHandler('late-addition'));
 ```
 
-## The shared NullWriter
+## The shared null handler
 
-`CascadeBuilder::getNullWriter()` returns the single `NullWriter` that every unconnected handler
-reports as its output destination.
+`CascadeBuilder::getNullHandler()` returns the single `OutputHandler` around a `NullOutput` that
+every unconnected handler reports as its output destination.

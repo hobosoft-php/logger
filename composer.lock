@@ -4,8 +4,88 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f4b243de2a9ead8ea23bc8a3f8e3b718",
+    "content-hash": "e480d6073cc0c389f875b0d5f12475c9",
     "packages": [
+        {
+            "name": "hobosoft/output",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../output",
+                "reference": "855adc0efa1663fa4097dc110f14123ade252a52"
+            },
+            "require": {
+                "hobosoft/strings": "*",
+                "php": ">=8.4"
+            },
+            "require-dev": {
+                "pestphp/pest": "^4.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Hobosoft\\Library\\Output\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "pest"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Output component.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "hobosoft/strings",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../string",
+                "reference": "8285ae0f079bc56bebf7cad8e364fb3bae7cacd2"
+            },
+            "require": {
+                "php": ">=8.4"
+            },
+            "require-dev": {
+                "icanhazstring/composer-unused": "*",
+                "laravel/pint": "*"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Hobosoft\\Library\\Strings\\Test\\": "test/",
+                    "Hobosoft\\Library\\Strings\\Bin\\": "bin/",
+                    "Hobosoft\\Library\\Strings\\": "src/"
+                }
+            },
+            "scripts": {
+                "phan": [
+                    "@putenv PHAN_ALLOW_XDEBUG=1",
+                    "./vendor/bin/phan"
+                ],
+                "link": [
+                    "pint"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
         {
             "name": "psr/log",
             "version": "dev-master",
@@ -4309,7 +4389,9 @@
     },
     "prefer-stable": false,
     "prefer-lowest": false,
-    "platform": {},
+    "platform": {
+        "php": ">=8.4"
+    },
     "platform-dev": {},
     "plugin-api-version": "2.9.0"
 }
